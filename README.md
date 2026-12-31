@@ -139,7 +139,7 @@ LocalScribe/
 ├─ static/                 # 样式、脚本、帮助页、赞助鸣谢页、图标
 ├─ qwen_asr_gguf/          # ASR 推理代码适配（不含 bin 二进制）
 ├─ model/                  # 模型权重（按「快速开始」从夸克网盘下载后放入）
-├─ docs/                   # 内网部署说明、操作手册、建设方案、宣传词、images/ 界面预览图
+├─ docs/                   # 内网部署说明、操作手册、宣传词、images/ 界面预览图
 ├─ requirements.txt        # Python 依赖
 ├─ python3.11及依赖库安装/  # 可选：按需从夸克网盘下载，含 Python 安装包与 41 个离线 wheel
 ├─ start.bat / stop.bat    # 启动 / 停止
@@ -158,8 +158,7 @@ LocalScribe/
 - [用户使用帮助](static/help/user_help.html)
 - [项目操作手册](docs/LocalScribe操作手册.md)
 - [内网部署说明](docs/LocalScribe内网部署说明.md)
-- [建设方案](docs/LocalScribe建设方案.md)
-- [研发历程、赞助与开源技术鸣谢](https://zhang213377.github.io/LocalScribe/static/help/sponsor.html)
+- [赞助与开源技术鸣谢](https://zhang213377.github.io/LocalScribe/static/help/sponsor.html)
 
 ## 支持本项目
 
