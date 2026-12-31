@@ -159,7 +159,25 @@ LocalScribe/
 - [项目操作手册](docs/LocalScribe操作手册.md)
 - [内网部署说明](docs/LocalScribe内网部署说明.md)
 - [建设方案](docs/LocalScribe建设方案.md)
-- [研发历程、赞助与开源技术鸣谢](static/help/sponsor.html)
+- [研发历程、赞助与开源技术鸣谢](https://zhang213377.github.io/LocalScribe/static/help/sponsor.html)
+
+## 支持本项目
+
+如果听记（LocalScribe）帮到了您，欢迎自愿扫码支持项目持续维护；研发历程与开源技术鸣谢见 [赞助与鸣谢页](https://zhang213377.github.io/LocalScribe/static/help/sponsor.html)。
+
+**💚 微信支付**
+
+![微信收款码](static/img/wechat_pay.png)
+
+**💙 支付宝**
+
+![支付宝收款码](static/img/alipay_pay.png)
+
+**💬 微信扫码联系开发人员**（使用反馈 · 部署交流 · 建议沟通）
+
+![微信扫码联系开发人员](static/img/wechat.png)
+
+> 赞助完全自愿，不构成任何商业授权、定制开发承诺或服务义务；捐赠前请自行核对收款码与收款方信息，谨防诈骗。收款码如有变更会在本页更新。
 
 ## 许可
 

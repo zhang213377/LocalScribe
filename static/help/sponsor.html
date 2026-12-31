@@ -59,8 +59,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
   <a href="#history">研发历程</a>
   <a href="#sponsor">支持本项目</a>
   <a href="#thanks">开源技术鸣谢</a>
-  <a href="/static/help/user_help.html" target="_blank" rel="noopener">用户使用帮助</a>
-  <a href="/workbench">返回工作台</a>
+  <a href="user_help.html" target="_blank" rel="noopener">用户使用帮助</a>
+  <a id="backWorkbench" href="/workbench">返回工作台</a>
 </nav>
 
 <section id="history">
@@ -122,17 +122,17 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
 <div class="qr-grid">
   <div class="qr-card wx">
     <div class="qt">💚 微信支付</div>
-    <img src="/static/img/wechat_pay.png" onerror="this.onerror=null;this.src='/static/img/wechat_pay.svg'" alt="微信收款码">
+    <img src="../img/wechat_pay.png" onerror="this.onerror=null;this.src='../img/wechat_pay.svg'" alt="微信收款码">
     <div class="cap">微信扫一扫 · 金额随心</div>
   </div>
   <div class="qr-card ali">
     <div class="qt">💙 支付宝</div>
-    <img src="/static/img/alipay_pay.png" onerror="this.onerror=null;this.src='/static/img/alipay_pay.svg'" alt="支付宝收款码">
+    <img src="../img/alipay_pay.png" onerror="this.onerror=null;this.src='../img/alipay_pay.svg'" alt="支付宝收款码">
     <div class="cap">支付宝扫一扫 · 金额随心</div>
   </div>
   <div class="qr-card contact">
     <div class="qt">💬 微信扫码联系开发人员</div>
-    <img src="/static/img/wechat.png" alt="微信扫码联系开发人员">
+    <img src="../img/wechat.png" alt="微信扫码联系开发人员">
     <div class="cap">使用反馈 · 部署交流 · 建议沟通</div>
   </div>
 </div>
@@ -167,6 +167,10 @@ function switchStory(key){
   tf.classList.toggle('active',formal); tt.classList.toggle('active',!formal);
   tf.setAttribute('aria-selected',formal?'true':'false');
   tt.setAttribute('aria-selected',formal?'false':'true');
+}
+if(location.hostname.endsWith('github.io')){
+  var back=document.getElementById('backWorkbench');
+  if(back){back.href='https://github.com/zhang213377/LocalScribe';back.textContent='返回项目主页';}
 }
 </script>
 </body>
