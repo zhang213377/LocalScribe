@@ -96,7 +96,7 @@ LocalScribe/
 ## 文档
 
 - [用户使用帮助](static/help/user_help.html)
-- [项目操作手册](docs/LocalScribe操作手册.html)
+- [项目操作手册](docs/LocalScribe操作手册.md)
 - [内网部署说明](docs/LocalScribe内网部署说明.md)
 - [建设方案](docs/LocalScribe建设方案.md)
 - [研发历程、赞助与开源技术鸣谢](static/help/sponsor.html)
