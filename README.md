@@ -30,9 +30,28 @@
 
 ## 快速开始
 
-本仓库仅包含源码与文档，**不含模型权重、离线 wheel 与第三方二进制**（完整运行包约 5.3G）。模型文件夹已提供网盘下载，也可从官方仓库自行获取；请按下列步骤准备运行环境：
+本仓库仅包含源码与文档，**不含模型权重、Python 安装包、离线 wheel 与第三方二进制**（完整运行包约 5.3G）。模型文件夹与离线 Python 依赖包均已提供夸克网盘下载，也可从官方渠道自行获取；请按下列步骤准备运行环境：
 
-### 1. 安装 Python 依赖
+### 1. 安装 Python 3.11 与依赖
+
+**方式 A（推荐：夸克网盘下载离线安装包，断网可用）**
+
+| 项目 | 内容 |
+|---|---|
+| 下载链接 | [https://pan.quark.cn/s/4eef6a83211d](https://pan.quark.cn/s/4eef6a83211d) |
+| 提取码 | `SnxH` |
+
+1. 打开上方链接、输入提取码，下载 **`python3.11及依赖库安装` 文件夹**全部内容（若下载得到压缩包，请先解压）。文件夹内含：
+   - `python-3.11.9-amd64.exe`：Python 3.11.9 x64 安装包
+   - `wheels\`：41 个离线 wheel，`requirements.txt`：依赖清单
+   - `install_offline.bat`：离线安装 + 环境自检脚本
+2. 将该文件夹**整体复制到本项目根目录**（与 `app\`、`start.bat` 同级），保持文件夹名称与内部结构不变（脚本会据此定位 `..\app\check_env.py`）。
+3. 先双击 `python-3.11.9-amd64.exe` 安装 Python 3.11 x64，**务必勾选 Add Python to PATH**。
+4. 再双击 `python3.11及依赖库安装\install_offline.bat` 离线安装依赖并自检，应显示 `自检结果: PASS`。
+
+> 提示：依赖已安装时重复运行 `install_offline.bat` 会跳过已装包，可安全重跑；若自检提示缺 ffmpeg / 模型文件，请继续完成第 2 步。
+
+**方式 B（自备 Python 3.11 x64 环境）**
 
 在线环境：
 ```bat
@@ -108,6 +127,7 @@ LocalScribe/
 ├─ model/                  # 模型权重（按「快速开始」从夸克网盘下载后放入）
 ├─ docs/                   # 内网部署说明、操作手册、建设方案、宣传词
 ├─ requirements.txt        # Python 依赖
+├─ python3.11及依赖库安装/  # 可选：按需从夸克网盘下载，含 Python 安装包与 41 个离线 wheel
 ├─ start.bat / stop.bat    # 启动 / 停止
 └─ data/  logs/  backups/  # 运行时生成，不纳入版本管理
 ```
