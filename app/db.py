@@ -277,7 +277,7 @@ def init_db():
             'site_title': '听记（LocalScribe）- 音视频转录整理系统',
             'app_name': '听记-音视频转录整理系统',
             'slogan': '单机（内网）可用、操作便捷简单、使用场景广泛、数据安全可控',
-            'footer': '垫江公安三脚猫数创工作室 · 听记 LocalScribe',
+            'footer': '听记 LocalScribe',
             'server_port': '18768',
             'model_coexist_mode': 'exclusive',
             'idle_unload_minutes': '10',

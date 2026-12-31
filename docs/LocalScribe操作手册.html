@@ -162,8 +162,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:26px 0 40px}
 <h3 id="admin-glossary">4.4 词表设置</h3>
 <p>管理员可创建「不限制」「指定用户可用」的共享词库（普通用户只读），也可创建「仅本用户」词库。</p>
 <pre>热词对照（每行一条）：
-垫江公安=垫江公安
-三脚猫=三脚猫
+人工智能=AI
+语音转写=ASR
 Qwen3.5          # 只填词则仅作识别提示，不做替换</pre>
 <p>解析规则：含 <code>=</code>（兼容全角 <code>＝</code>）按「识别错误词=正确词」处理；只填词则作为纯识别提示注入 ASR 上下文；空行与 <code>#</code> 注释忽略；<code>=</code> 两侧为空会报具体行号且不会写库。</p>
 
