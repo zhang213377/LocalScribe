@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>用户管理</title>
+<link rel="stylesheet" href="/static/css/app.css"></head><body style="padding:16px">
+<div class="page-head"><h2>用户管理</h2><button class="btn primary" id="addBtn">＋ 新增用户</button></div>
+<div class="card"><table><thead><tr><th>ID</th><th>用户名</th><th>显示名称</th><th>角色</th><th>状态</th>
+  <th>创建时间</th><th>最后登录</th><th>操作</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="modal-mask" id="m" hidden><div class="modal"><header><h3>用户</h3>
+  <button class="btn sm ghost" onclick="modal('m',false)">×</button></header><div class="body">
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:10px">
+    <label class="fld">用户名<input id="uName"></label>
+    <label class="fld">显示名称<input id="uDisp"></label>
+    <label class="fld">密码<input id="uPwd" type="password" placeholder="新增必填（至少 6 位），编辑留空不修改"></label>
+    <label class="fld">角色<select id="uRole"><option value="user">普通用户</option><option value="admin">管理员</option></select></label>
+  </div>
+  <label class="fld inline"><input type="checkbox" id="uEnabled" checked> 启用</label>
+  </div><footer><button class="btn" onclick="modal('m',false)">取消</button>
+    <button class="btn primary" id="save">保存</button></footer></div></div>
+<script src="/static/js/common.js"></script>
+<script>
+let users=[], eid=null; bindMask('m');
+async function load(){ users=(await api('/api/admin/users')).users;
+  tb.innerHTML=users.map(u=>`<tr><td>${u.id}</td><td><b>${esc(u.username)}</b></td><td>${esc(u.display_name||'')}</td>
+    <td><span class="badge ${u.role==='admin'?'':'muted'}">${u.role==='admin'?'管理员':'普通用户'}</span></td>
+    <td><span class="badge ${u.enabled?'ok':'err'}">${u.enabled?'启用':'停用'}</span></td>
+    <td>${fmtTime(u.created_at)}</td><td>${fmtTime(u.last_login_at)}</td>
+    <td class="row" style="gap:4px;flex-wrap:nowrap">
+      <button class="btn sm" onclick="edit(${u.id})">编辑</button>
+      <button class="btn sm" onclick="resetPwd(${u.id})">重置密码</button>
+      <button class="btn sm danger" onclick="del(${u.id})">删除</button></td></tr>`).join(''); }
+addBtn.onclick=()=>{ eid=null; uName.value=''; uDisp.value=''; uPwd.value=''; uRole.value='user'; uEnabled.checked=true; modal('m',true); };
+function edit(id){ eid=id; const u=users.find(x=>x.id===id);
+  uName.value=u.username; uDisp.value=u.display_name||''; uPwd.value=''; uRole.value=u.role; uEnabled.checked=!!u.enabled; modal('m',true); }
+async function del(id){ if(!confirm('确定删除该用户及其全部任务数据？')) return;
+  try{ await api('/api/admin/users',{method:'POST',json:{delete_id:id}}); toast('已删除'); load(); }
+  catch(e){ toast(e.message,true); } }
+async function resetPwd(id){ const p=prompt('输入新密码（至少 6 位）'); if(!p) return;
+  try{ await api('/api/admin/users/'+id+'/reset_pwd',{method:'POST',json:{password:p}}); toast('密码已重置'); }
+  catch(e){ toast(e.message,true); } }
+save.onclick=async()=>{ try{ await api('/api/admin/users',{method:'POST',json:{id:eid,username:uName.value.trim(),
+  display_name:uDisp.value.trim(),password:uPwd.value,role:uRole.value,enabled:uEnabled.checked?1:0}});
+  toast('已保存'); modal('m',false); load(); }catch(e){ toast(e.message,true); } };
+load();
+</script></body></html>

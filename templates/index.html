@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ site.get('site_title','听记（LocalScribe）- 音视频转录整理系统') }}</title>
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/app.css">
+<style>
+body{background:#f7f9ff}
+.hero{background:linear-gradient(135deg,#1e1b4b 0%,#3730a3 48%,#4f46e5 100%);color:#fff;
+  padding:0 32px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-120px;top:-120px;width:520px;height:520px;border-radius:50%;
+  background:radial-gradient(circle,rgba(245,158,11,.28),transparent 65%)}
+.hero-in{max-width:1160px;margin:0 auto;padding:78px 0 92px;position:relative;z-index:1}
+.nav{display:flex;align-items:center;gap:12px;padding:20px 0 0;max-width:1160px;margin:0 auto;position:relative;z-index:2}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#818cf8,#f59e0b);
+  display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.brand{font-size:20px;font-weight:800;letter-spacing:.5px}
+.brand small{display:block;font-size:11px;font-weight:400;opacity:.78;letter-spacing:1px}
+.hero h1{font-size:46px;line-height:1.25;margin:22px 0 14px;letter-spacing:1px;font-weight:800}
+.hero .slogan{font-size:18px;opacity:.9;margin-bottom:28px}
+.hero .tags{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:32px}
+.hero .tags span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
+  padding:5px 12px;border-radius:99px;font-size:13px}
+.cta{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#fbbf24,#f59e0b);
+  color:#1e1b4b;font-size:17px;font-weight:800;padding:14px 34px;border-radius:99px;
+  box-shadow:0 10px 28px rgba(245,158,11,.4);transition:.2s}
+.cta:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(245,158,11,.5)}
+.wave{display:flex;align-items:center;gap:4px;height:46px;margin-top:40px;opacity:.55}
+.wave i{display:block;width:4px;border-radius:4px;background:linear-gradient(#fbbf24,#a5b4fc);height:14px}
+.section{max-width:1160px;margin:0 auto;padding:56px 32px 20px}
+.section h2{font-size:28px;text-align:center;margin-bottom:8px}
+.section .sub{text-align:center;color:var(--muted);margin-bottom:36px}
+.features{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;max-width:1160px;margin:0 auto;padding:0 32px 40px}
+.feature{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  box-shadow:0 8px 30px rgba(30,40,90,.06);display:flex;flex-direction:column;transition:.2s}
+.feature:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(30,40,90,.11)}
+.feature img{width:100%;aspect-ratio:16/10;object-fit:cover;background:#eef2ff;display:block}
+.feature .fc{padding:20px 22px 24px}
+.feature .num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;
+  border-radius:8px;background:var(--primary-soft);color:var(--primary);font-weight:800;font-size:13px;margin-bottom:10px}
+.feature h3{font-size:19px;margin-bottom:8px}
+.feature p{color:var(--muted);margin:0;font-size:14px}
+.band{background:linear-gradient(90deg,#eef2ff,#fff7ed);padding:44px 32px;text-align:center;margin-top:10px}
+.band h2{margin-bottom:12px}
+.band p{color:var(--muted);max-width:700px;margin:0 auto 22px}
+footer{text-align:center;padding:20px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);background:#fff}
+@media(max-width:800px){.features{grid-template-columns:1fr}.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="nav">
+    <div class="logo">🎙</div>
+    <div class="brand">{{ site.get('app_name','听记-音视频转录整理系统') }}<small>LOCALSCRIBE · 本地音视频转录整理</small></div>
+    <div class="spacer"></div>
+    <a href="/static/help/sponsor.html" target="_blank" rel="noopener" style="color:#fff;font-weight:600">赞助与鸣谢</a>
+    <a href="/static/help/user_help.html" target="_blank" rel="noopener" style="color:#fff;font-weight:600">使用帮助</a>
+    {% if site.get('repo_url') %}<a href="{{ site.get('repo_url') }}" target="_blank" rel="noopener" style="color:#fff;font-weight:600">开源项目</a>{% endif %}
+  </div>
+  <div class="hero-in">
+    <h1>{{ site.get('site_title','听记（LocalScribe）- 音视频转录整理系统') }}</h1>
+    <div class="slogan">{{ site.get('slogan','单机（内网）可用、操作便捷简单、使用场景广泛、数据安全可控') }}</div>
+    <div class="tags">
+      <span>Qwen3-ASR-1.7B 语音转录</span>
+      <span>Qwen3.5-4B 本地整理与问答</span>
+      <span>断网可用 · 8G 显存</span>
+      <span>复制进 Word 保留格式</span>
+      <span>会议 · 课程 · 访谈 · 录播</span>
+    </div>
+    <a class="cta" href="/login">立即使用 →</a>
+    <div class="wave" id="wave"></div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>四大核心优势</h2>
+  <div class="sub">本地模型 · 傻瓜操作 · 多场景覆盖 · 数据可控</div>
+</div>
+<div class="features">
+  <div class="feature">
+    <img src="/static/img/feature_1.png" alt="单机（内网）可用">
+    <div class="fc"><span class="num">01</span><h3>单机（内网）可用</h3>
+    <p>Qwen3-ASR-1.7B 与 Qwen3.5-4B 组合，普通 8G 显存电脑断网也能跑通全链路；模型、推理引擎与依赖全部随包自带，拷到机器即可离线部署，支持方言识别与词表纠错，显存宽松时可选双模型共存。</p></div>
+  </div>
+  <div class="feature">
+    <img src="/static/img/feature_2.png" alt="操作简单便捷">
+    <div class="fc"><span class="num">02</span><h3>操作简单便捷</h3>
+    <p>傻瓜式操作：选场景、选方案、拖入音视频、一键提交，参数与方案由管理员预置，无需懂模型参数；支持多文件合并与拆分、提示词全屏编辑，成稿渲染后复制进 Word/WPS 保留格式，还可直接向本地 AI 连续追问。</p></div>
+  </div>
+  <div class="feature">
+    <img src="/static/img/feature_3.png" alt="使用场景广泛">
+    <div class="fc"><span class="num">03</span><h3>使用场景广泛</h3>
+    <p>覆盖会议、课程、访谈、录播等场景，产出会议纪要、培训材料、访谈实录、课程讲义；词级时间戳对齐、点文字回听原声、按时点截图、多版本在线编辑与再整理、全文检索高亮，从原声到成稿一站完成。</p></div>
+  </div>
+  <div class="feature">
+    <img src="/static/img/feature_4.png" alt="数据安全可控">
+    <div class="fc"><span class="num">04</span><h3>数据安全可控</h3>
+    <p>音视频与文字全程留在本机或单位内网，API 默认关闭；多用户账号隔离、任务数据独享，管理员可分类管理上传文件与截图、一键热备份并查看操作审计，做到数据不出电脑、责任可追溯。</p></div>
+  </div>
+</div>
+
+<div class="band">
+  <h2>从一段录音到一份规范文稿</h2>
+  <p>转录、对齐、整理、核查、检索、问答、成稿复用，全部在一个本地工作台完成。</p>
+  <a class="cta" href="/login">立即使用 →</a>
+</div>
+<footer>{{ site.get('footer','垫江公安三脚猫数创工作室 · 听记 LocalScribe') }}</footer>
+<script>
+const w=document.getElementById('wave');
+for(let i=0;i<72;i++){const b=document.createElement('i');
+  b.style.height=(10+Math.abs(Math.sin(i*.42))*34)+'px';w.appendChild(b);}
+</script>
+</body>
+</html>

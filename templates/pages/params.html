@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>参数配置</title>
+<link rel="stylesheet" href="/static/css/app.css"></head><body style="padding:16px">
+<div class="page-head"><h2>参数配置</h2>
+  <span class="muted" style="font-size:12px">为方案管理提供下拉选择项与提示词模板；API 密钥与模型路径在系统设置中配置</span></div>
+<div class="tabs"><button class="active" data-t="dict">参数项配置</button><button data-t="prompt">提示词管理</button></div>
+<div id="pDict">
+  <div class="card" style="margin-bottom:12px"><div class="row">
+    <label class="fld">参数分组<select id="group"></select></label>
+    <button class="btn primary" id="addDict">＋ 新增参数项</button>
+    <div class="spacer"></div><span class="muted" style="font-size:12px">已有分组：音频提取 / 转录精度 / 转录语言 / 本地模型</span>
+  </div></div>
+  <div class="card"><table><thead><tr><th>排序</th><th>编码</th><th>显示名称</th><th>参数值</th><th>备注</th><th>启用</th><th>操作</th></tr></thead>
+  <tbody id="dTb"></tbody></table></div>
+</div>
+<div id="pPrompt" hidden>
+  <div class="page-head"><h3>整理 / 再次整理提示词</h3><button class="btn primary" id="addPrompt">＋ 新增提示词</button></div>
+  <div class="card"><table><thead><tr><th>类型</th><th>名称</th><th>用途描述</th><th>System 提示词</th><th>用户模板</th><th>操作</th></tr></thead>
+  <tbody id="pTb"></tbody></table></div>
+</div>
+
+<div class="modal-mask" id="dm" hidden><div class="modal"><header><h3>参数项</h3>
+  <button class="btn sm ghost" onclick="modal('dm',false)">×</button></header><div class="body">
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <label class="fld">分组<select id="dGroup"></select></label>
+    <label class="fld">编码<input id="dCode"></label>
+    <label class="fld">显示名称<input id="dLabel"></label>
+    <label class="fld">参数值<input id="dValue"></label>
+    <label class="fld">排序<input id="dSort" type="number" value="10"></label>
+    <label class="fld">备注<input id="dRemark"></label>
+  </div>
+  <label class="fld inline" style="margin-top:10px"><input type="checkbox" id="dEnabled" checked> 启用</label>
+  </div><footer><button class="btn" onclick="modal('dm',false)">取消</button>
+    <button class="btn primary" id="dSave">保存</button></footer></div></div>
+
+<div class="modal-mask" id="pm" hidden><div class="modal wide"><header><h3>提示词</h3>
+  <button class="btn sm ghost" onclick="modal('pm',false)">×</button></header><div class="body">
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <label class="fld">类型<select id="pKind"><option value="refine">整理提示词</option><option value="re_refine">再次整理提示词</option></select></label>
+    <label class="fld">名称<input id="pName"></label>
+    <label class="fld">用途描述<input id="pDesc"></label>
+    <label class="fld">排序<input id="pSort" type="number" value="10"></label>
+  </div>
+  <label class="fld" style="margin-top:10px">System 提示词<textarea id="pSys" style="min-height:80px"></textarea></label>
+  <label class="fld" style="margin-top:10px">用户模板（用 {text} 代表转录全文）<textarea id="pTpl" style="min-height:110px">{text}</textarea></label>
+  </div><footer><button class="btn" onclick="modal('pm',false)">取消</button>
+    <button class="btn primary" id="pSave">保存</button></footer></div></div>
+<script src="/static/js/common.js"></script>
+<script>
+const GROUPS=[['audio_extract','音频提取信息'],['asr_precision','转录编码精度'],['asr_language','转录语言'],['local_model','本地模型信息']];
+let dicts=[], prompts=[];
+bindMask('dm'); bindMask('pm');
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));
+  pDict.hidden=b.dataset.t!=='dict'; pPrompt.hidden=b.dataset.t!=='prompt';
+});
+const gopts=(sel)=>GROUPS.map(([k,v])=>`<option value="${k}" ${sel===k?'selected':''}>${v}</option>`).join('');
+group.innerHTML=gopts(); dGroup.innerHTML=gopts();
+async function load(){
+  dicts=(await api('/api/dict')).items; prompts=(await api('/api/prompts')).prompts;
+  const cur=group.value;
+  dTb.innerHTML=dicts.filter(d=>d.group_key===cur).sort((a,b)=>a.sort_no-b.sort_no).map(d=>`<tr>
+    <td>${d.sort_no}</td><td><code>${esc(d.code)}</code></td><td><b>${esc(d.label)}</b></td>
+    <td>${esc(d.value)}</td><td>${esc(d.remark||'')}</td>
+    <td><span class="badge ${d.enabled?'ok':'muted'}">${d.enabled?'启用':'停用'}</span></td>
+    <td class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn sm" onclick="editD(${d.id})">编辑</button>
+      <button class="btn sm danger" onclick="delD(${d.id})">删除</button></td></tr>`).join('');
+  pTb.innerHTML=prompts.map(p=>`<tr><td>${p.kind==='refine'?'整理':'再次整理'}</td><td><b>${esc(p.name)}</b></td>
+    <td>${esc(p.description||'')}</td><td style="max-width:240px">${esc((p.system_prompt||'').slice(0,60))}…</td>
+    <td style="max-width:200px">${esc((p.user_template||'').slice(0,50))}…</td>
+    <td class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn sm" onclick="editP(${p.id})">编辑</button>
+      <button class="btn sm danger" onclick="delP(${p.id})">删除</button></td></tr>`).join('');
+}
+group.onchange=load;
+addDict.onclick=()=>{ dGroup.value=group.value; dCode.value=''; dLabel.value=''; dValue.value='';
+  dSort.value=10; dRemark.value=''; dEnabled.checked=true; modal('dm',true); };
+function editD(id){ const d=dicts.find(x=>x.id===id);
+  dGroup.value=d.group_key; dCode.value=d.code; dLabel.value=d.label; dValue.value=d.value;
+  dSort.value=d.sort_no; dRemark.value=d.remark||''; dEnabled.checked=!!d.enabled; modal('dm',true); }
+function delD(id){ if(!confirm('确定删除该参数项？')) return;
+  api('/api/dict',{method:'POST',json:{delete_id:id}}).then(load); }
+dSave.onclick=async()=>{ try{ await api('/api/dict',{method:'POST',json:{group_key:dGroup.value,
+  code:dCode.value.trim(),label:dLabel.value.trim(),value:dValue.value.trim(),sort_no:Number(dSort.value),
+  remark:dRemark.value.trim(),enabled:dEnabled.checked?1:0}}); toast('已保存'); modal('dm',false); load(); }
+  catch(e){ toast(e.message,true); } };
+addPrompt.onclick=()=>{ ep=null; pKind.value='refine'; pName.value=''; pDesc.value=''; pSort.value=10;
+  pSys.value=''; pTpl.value='{text}'; modal('pm',true); };
+let ep=null;
+function editP(id){ ep=id; const p=prompts.find(x=>x.id===id);
+  pKind.value=p.kind; pName.value=p.name; pDesc.value=p.description||''; pSort.value=p.sort_no;
+  pSys.value=p.system_prompt||''; pTpl.value=p.user_template||'{text}'; modal('pm',true); }
+function delP(id){ if(!confirm('确定删除该提示词？')) return;
+  api('/api/prompts',{method:'POST',json:{delete_id:id}}).then(load); }
+pSave.onclick=async()=>{ try{ await api('/api/prompts',{method:'POST',json:{id:ep,kind:pKind.value,
+  name:pName.value.trim(),description:pDesc.value.trim(),system_prompt:pSys.value,
+  user_template:pTpl.value,sort_no:Number(pSort.value),enabled:1}}); toast('已保存'); modal('pm',false); load(); }
+  catch(e){ toast(e.message,true); } };
+load();
+</script></body></html>

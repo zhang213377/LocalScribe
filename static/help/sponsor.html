@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>听记（LocalScribe）· 研发历程、支持与鸣谢</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--line:#e5e9f2;--text:#1e2436;--muted:#6b748c;--primary:#4f46e5;--soft:#eef0ff;--ok:#16a34a;--warn:#d97706;--wx:#07c160;--ali:#1677ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.8 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 20px 60px}
+.hero{background:linear-gradient(135deg,#4f46e5,#9333ea);color:#fff;border-radius:16px;padding:30px 34px;box-shadow:0 8px 28px rgba(79,70,229,.18)}
+.hero h1{margin:0 0 8px;font-size:26px;letter-spacing:.5px}
+.hero p{margin:0;opacity:.92;font-size:14px}
+.hero .chips{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.hero .chips span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 11px;border-radius:99px;font-size:12px}
+nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:18px 0;display:flex;gap:6px 14px;flex-wrap:wrap;box-shadow:0 2px 10px rgba(30,40,90,.04)}
+nav a{color:var(--primary);text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap}
+nav a:hover{text-decoration:underline}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:16px;box-shadow:0 2px 12px rgba(30,40,90,.03)}
+h2{margin:0 0 14px;font-size:19px;padding-left:12px;border-left:4px solid var(--primary)}
+h3{margin:18px 0 8px;font-size:15px;color:var(--primary)}
+p{margin:8px 0}
+ol,ul{margin:8px 0;padding-left:22px}
+li{margin:5px 0}
+code{background:#f1f4fb;color:#c026d3;padding:1px 6px;border-radius:5px;font:12.5px/1.6 Consolas,"Courier New",monospace}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f8f9ff;color:var(--muted);font-weight:700;white-space:nowrap}
+.tip{background:#f0fdf4;border-left:4px solid var(--ok);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0}
+.note{background:#fffbeb;border-left:4px solid var(--warn);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0}
+.tip b,.note b{display:block;margin-bottom:2px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin:0 0 6px}
+.tab{border:1px solid var(--line);background:#f8f9ff;color:var(--muted);font:600 13px/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;padding:7px 16px;border-radius:99px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.tab:hover{border-color:var(--primary);color:var(--primary)}
+.tab.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.tab-pane[hidden]{display:none}
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:18px}
+.qr-card{border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;background:#fcfdff}
+.qr-card .qt{font-size:15px;font-weight:700;margin-bottom:10px}
+.qr-card.wx .qt{color:var(--wx)}
+.qr-card.ali .qt{color:var(--ali)}
+.qr-card.contact .qt{color:var(--primary)}
+.qr-card img{width:220px;height:220px;max-width:100%;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:#fff}
+.qr-card .cap{margin-top:8px;font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
+@media print{nav,.tabs{display:none}body{background:#fff}section{box-shadow:none;break-inside:avoid}.hero{background:#4f46e5;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero">
+  <h1>💝 听记（LocalScribe）· 研发历程、支持与鸣谢</h1>
+  <p>感谢开源社区与每一位使用者，让「本地运行、数据自控」的音视频转录整理成为现实</p>
+  <div class="chips"><span>本地模型</span><span>数据不出内网</span><span>开源共建</span><span>自愿赞助</span></div>
+</div>
+
+<nav>
+  <a href="#history">研发历程</a>
+  <a href="#sponsor">支持本项目</a>
+  <a href="#thanks">开源技术鸣谢</a>
+  <a href="/static/help/user_help.html" target="_blank" rel="noopener">用户使用帮助</a>
+  <a href="/workbench">返回工作台</a>
+</nav>
+
+<section id="history">
+<h2>一、研发历程</h2>
+<div class="tabs" role="tablist">
+  <button type="button" class="tab active" id="tabFormal" role="tab" aria-selected="true" aria-controls="paneFormal" onclick="switchStory('formal')">研发历程</button>
+  <button type="button" class="tab" id="tabFun" role="tab" aria-selected="false" aria-controls="paneFun" onclick="switchStory('fun')">一部会议整理血泪进化史</button>
+</div>
+
+<div class="tab-pane" id="paneFormal" role="tabpanel" aria-labelledby="tabFormal">
+<p>项目开发者是一名在重庆工作的体制内工作人员。所在行业会议密集、时长普遍不短，且多数会议需要形成规范整理材料后下发传达学习。会议纪要因此成为一项高频、刚需、又容不得差错的工作。围绕这项任务，实践大致经历了四个阶段。</p>
+
+<h3>第一阶段：纯人工记录的「刀耕火种」阶段</h3>
+<p>依靠现场笔记，往往只能记下要点，大量细节难免遗漏；记录者全程不能走神，神经紧绷，会后还要凭记忆补写。效率低、强度大，是典型的「人追着会议跑」。</p>
+
+<h3>第二阶段：借助录播设备的「旧石器」阶段</h3>
+<p>单位在会议室部署了录播系统，记录完整性有了保障，会上只需记要点，会后回看录像、回听录音再整理。但一两小时的会议，整理耗时常常超过会议本身，本质上只是把「记」的压力后移成了「听」和「敲」的重复劳动，效率仍不理想。</p>
+
+<h3>第三阶段：探索离线 AI 工具的「新石器」阶段</h3>
+<p>由于保密要求，会议材料不能联网上传，曾购置某品牌高端录音笔离线使用，但面对会议中常见的椒盐普通话与方言，转录效果很差，基本仍需逐句人工听校。Qwen3-ASR 开源后，离线方言识别迎来转机：部署 Qwen3-ASR 后转录质量明显提升，并可在转录结果基础上接入内网语言模型做后续整理。这一阶段效率有所改善，但转录与整理两套模型对硬件配置要求高，多模型切换、参数调优与手写提示词增加了操作负担，对不熟悉大模型应用的普通工作人员并不友好，难以在基层推广。</p>
+
+<h3>第四阶段：「听记（LocalScribe）」一体化应用阶段</h3>
+<p>转机出现在模型权重选型上：改用 <code>qwen3_asr_llm.q4_k.gguf</code> 后，显存压力大幅下降；经多款本地语言模型对比，最终选定轻量化 Qwen3.5-4B，既能在 8G 显存电脑上稳定运行，又足以满足会议文字整理的质量要求。在此基础上，借助 AI 辅助开发，做出了「听记（LocalScribe）— 音视频转录整理系统」。</p>
+<p>该应用最大的突破，是把「<b>Qwen3-ASR-1.7B 识别 + 词级对齐 + Qwen3.5-4B 整理与问答</b>」整合进一台 8G 显存电脑、断网也能完整跑通的全链路本地工作台：音视频与文字全程留在本机或单位内网，不上传、不外泄；操作上实现傻瓜式「选场景、选方案、拖入音视频、一键提交」，将音频提取、语音转录、内容整理、时间轴联动核查、多版本再整理、全文检索、AI 提问与成稿复用一体打通，渲染后复制进 Word/WPS 可直接保留格式。</p>
+<p>从「人肉速记」到「一键成稿」，研发历程本身就是一次面向基层的 AI 落地实践：<b>用得起、用得会、数据不出门</b>。会议结束后，工作不再是熬一场夜，而是点几下鼠标的事。</p>
+</div>
+
+<div class="tab-pane" id="paneFun" role="tabpanel" aria-labelledby="tabFun" hidden>
+<p>本人，重庆体制内打工人，行业特色只有一个字：<b>会</b>。会多、会长，开完还得整理下发传达学习。于是，「整理会议纪要」这件小事，硬是被我打磨出了四个考古阶段。</p>
+
+<h3>1.0「刀耕火种」：人肉速记员时代</h3>
+<p>一支笔、一本本子，全靠手敲。会上但凡打个盹，纪要就自动进入「留白艺术」模式；一两个小时下来，要点记了、细节没了，脑子累成浆糊，肩膀硬得像块板。开会靠意志，整理靠回忆，主打一个全程高能、不敢眨眼。</p>
+
+<h3>2.0「旧石器」：录播一开，熬夜搬家</h3>
+<p>单位终于给会议室装了录播！记录问题解决了，我一度以为自己要解放了……结果会开 90 分钟，回听回放加敲字整理 180 分钟，进度条拖到手抽筋。原来不是不用干活了，只是把「当场受罪」升级成了「会后加班」，属于把苦从左手倒到了右手。</p>
+
+<h3>3.0「新石器」：买设备、装模型、疯狂踩坑</h3>
+<p>听说 AI 能转写，果断入手某飞大几千块的录音笔。结果保密红线一摆：不许联网，只能离线。再遇上咱们重庆特色「椒盐普通话」和方言，它转出来的东西堪称「玄学噪声文学」，最后还是得一句一句人工听，钱花了，班照加。</p>
+<p>后来 Qwen3-ASR 开源，离线方言识别终于支棱起来了！转录质量肉眼可见地变好，再接个内网语言模型做整理，路子通了——但电脑风扇直接起飞，显存红到发烫，两套模型轮着卸、轮着装，提示词写到头秃，换个同事根本玩不转。属于「技术是真香，门槛也是真高」，妥妥的极客玩具，不是给普通打工人用的。</p>
+
+<h3>4.0「听记」上线：一键梭哈，准点下班</h3>
+<p>转折点来自淘到 <code>qwen3_asr_llm.q4_k.gguf</code>，显存压力瞬间减负，老电脑终于喘过气；本地语言模型挨个试了一圈，最后锁定轻量又能打的 Qwen3.5-4B——<b>8G 显存就能跑，整理质量还在线</b>，主打一个「穷鬼友好、质量不将就」。</p>
+<p>再借着 AI 一把梭，搓出了「听记（LocalScribe）」。它干的最狠的一件事，就是把「Qwen3-ASR-1.7B 识别 + 词级对齐 + Qwen3.5-4B 整理/问答」整套塞进一台 8G 显存的电脑里，<b>断网照样全链路跑通，音视频和文字一步不出本机/内网</b>，保密审查看了都点头。操作也彻底傻瓜化：选场景、选方案、把文件往里一拖、点提交，剩下的交给它——提取、转录、整理、时间轴回听、多版本改稿、全文搜索、直接问 AI、复制进 Word 连加粗标题都不丢，全给你安排明白。</p>
+<p>从「笔杆子磨出茧」到「鼠标点出纪要」，从「会完再熬半宿」到「会散稿子就位」。以前是人追着会议跑，现在是会议追着人交差。<b>不上传、不加班、不折腾显卡，这波 AI 赋能，属实是把打工人的命给续上了。</b></p>
+</div>
+</section>
+
+<section id="sponsor">
+<h2>二、支持本项目</h2>
+<p>听记（LocalScribe）以「本地可用、数据可控、操作简便」为目标，供个人与团队在内网环境免费使用。模型的本地适配、功能迭代、界面打磨、兼容测试与文档维护都需要持续投入时间与算力。</p>
+<p>如果本项目帮您节省了整理录音、课程或会议的时间，欢迎以<b>自愿赞助</b>的方式给予支持，金额不限，心意至上。赞助将用于：</p>
+<ul>
+<li>持续适配与优化本地 ASR / 大模型版本，提升识别准确率与低显存兼容性；</li>
+<li>完善功能（内容管理、时间轴联动、AI 提问、批量导出等）与多平台体验；</li>
+<li>补充使用文档、示例与回归测试，降低部署门槛。</li>
+</ul>
+<div class="note"><b>说明</b>赞助完全自愿，不构成任何商业授权、定制开发承诺或服务义务；捐赠前请自行核对下方收款码与收款方信息，谨防诈骗。</div>
+<p>请选择您方便的方式扫码支持，赞助时备注「听记赞助」更佳；如有使用反馈、部署问题或交流建议，也欢迎微信扫码联系开发人员，感谢您的鼓励！</p>
+<div class="qr-grid">
+  <div class="qr-card wx">
+    <div class="qt">💚 微信支付</div>
+    <img src="/static/img/wechat_pay.png" onerror="this.onerror=null;this.src='/static/img/wechat_pay.svg'" alt="微信收款码">
+    <div class="cap">微信扫一扫 · 金额随心</div>
+  </div>
+  <div class="qr-card ali">
+    <div class="qt">💙 支付宝</div>
+    <img src="/static/img/alipay_pay.png" onerror="this.onerror=null;this.src='/static/img/alipay_pay.svg'" alt="支付宝收款码">
+    <div class="cap">支付宝扫一扫 · 金额随心</div>
+  </div>
+  <div class="qr-card contact">
+    <div class="qt">💬 微信扫码联系开发人员</div>
+    <img src="/static/img/wechat.png" alt="微信扫码联系开发人员">
+    <div class="cap">使用反馈 · 部署交流 · 建议沟通</div>
+  </div>
+</div>
+</section>
+
+<section id="thanks">
+<h2>三、开源技术鸣谢</h2>
+<p>听记（LocalScribe）站在众多优秀开源项目与开源模型的肩膀上。以下组件为本项目提供核心能力，谨向各自作者、维护者与开源社区致以诚挚谢意（各组件版权与许可以其官方仓库及随附许可证为准）：</p>
+<table>
+<tr><th>类别</th><th>开源项目 / 模型</th><th>在本项目中的作用</th></tr>
+<tr><td>语音识别</td><td><b>Qwen3-ASR-1.7B</b>（通义千问开源语音识别模型）</td><td>音视频语音转文字的核心 ASR 引擎，配合对齐器实现字级时间戳与播放时间轴联动</td></tr>
+<tr><td>本地大模型</td><td><b>Qwen3.5-4B</b>（Q4_K_M GGUF）</td><td>本地内容整理、要点提炼、再次整理与 AI 提问问答，无需联网即可运行</td></tr>
+<tr><td>推理引擎</td><td><b>llama.cpp / llama-server</b></td><td>GGUF 模型本地推理与 Vulkan GPU 加速，提供流式生成能力</td></tr>
+<tr><td>音频处理</td><td><b>FFmpeg</b></td><td>从视频/音频中解码并提取 16kHz 单声道 PCM，供 ASR 识别</td></tr>
+<tr><td>时间戳对齐</td><td><b>ONNX Runtime（DirectML）</b>、<b>NumPy</b>、<b>SciPy</b></td><td>运行对齐器 ONNX 模型，生成文字与音视频时间轴的精确对应</td></tr>
+<tr><td>Web 服务</td><td><b>Flask</b>、<b>Jinja2</b>、<b>Werkzeug</b>、<b>Waitress</b></td><td>工作台界面、多用户会话、权限控制与本地 HTTP 服务</td></tr>
+<tr><td>数据存储</td><td><b>SQLite</b>（含 FTS5 全文检索）</td><td>任务、版本、词表、方案与日志的本地持久化，支持内容管理与关键词检索</td></tr>
+<tr><td>桌面与打包</td><td><b>tkinter</b>、<b>pystray</b>、<b>PyInstaller</b></td><td>托盘启动器、单实例检测与一键启动/退出</td></tr>
+<tr><td>辅助库</td><td><b>gguf</b>、<b>openai</b>、<b>psutil</b>、<b>pydub</b>、<b>srt</b>、<b>requests</b> 等</td><td>模型加载、OpenAI 兼容 API 对接、系统监控与字幕/音频处理</td></tr>
+</table>
+<div class="tip"><b>致谢</b>感谢 Qwen 团队、llama.cpp 社区、FFmpeg 社区及所有开源依赖的作者与贡献者。正是这些开放共享的成果，让普通电脑也能安全、便捷地运行本地语音转录与大模型应用。</div>
+</section>
+
+<footer>听记（LocalScribe）· 本地运行，数据自控 · 感谢每一位开源贡献者与使用者</footer>
+</div>
+<script>
+function switchStory(key){
+  var formal=key==='formal';
+  document.getElementById('paneFormal').hidden=!formal;
+  document.getElementById('paneFun').hidden=formal;
+  var tf=document.getElementById('tabFormal'), tt=document.getElementById('tabFun');
+  tf.classList.toggle('active',formal); tt.classList.toggle('active',!formal);
+  tf.setAttribute('aria-selected',formal?'true':'false');
+  tt.setAttribute('aria-selected',formal?'false':'true');
+}
+</script>
+</body>
+</html>

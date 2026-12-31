@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登录 · {{ site.get('app_name','听记-音视频转录整理系统') }}</title>
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/app.css">
+<style>
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#1e1b4b,#4338ca 60%,#6366f1);padding:20px}
+.login{width:min(420px,100%);background:#fff;border-radius:18px;padding:36px;
+  box-shadow:0 24px 70px rgba(0,0,0,.25)}
+.logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#818cf8,#f59e0b);
+  display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:16px}
+h1{font-size:22px;margin-bottom:4px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:24px}
+.fld{margin-bottom:14px}
+.err{color:var(--danger);font-size:12px;min-height:18px}
+.foot{text-align:center;margin-top:18px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="login">
+  <div class="logo">🎙</div>
+  <h1>{{ site.get('app_name','听记-音视频转录整理系统') }}</h1>
+  <div class="sub">{{ site.get('slogan','操作傻瓜式、模型本地化，操作简单、数据可控') }}</div>
+  <form id="f">
+    <label class="fld">用户名<input id="u" name="username" autocomplete="username" required autofocus placeholder="请输入用户名"></label>
+    <label class="fld">密码<input id="p" name="password" type="password" autocomplete="current-password" required placeholder="请输入密码"></label>
+    <div class="err" id="err"></div>
+    <button class="btn primary" style="width:100%;padding:11px" type="submit">登 录</button>
+  </form>
+  <div class="foot"><a href="/">← 返回首页</a></div>
+</div>
+<script src="/static/js/common.js?v=20261231"></script>
+<script>
+document.getElementById('f').onsubmit=async e=>{
+  e.preventDefault(); const err=document.getElementById('err'); err.textContent='';
+  try{
+    const r=await fetch('/login',{method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:document.getElementById('u').value.trim(),
+                           password:document.getElementById('p').value})});
+    let d={}; try{ d=await r.json(); }catch(_){}
+    if(!r.ok || d.ok===false) throw new Error(d.error || ('登录失败 '+r.status));
+    location.href='/workbench';
+  }catch(ex){ err.textContent=ex.message; }
+};
+</script>
+</body>
+</html>

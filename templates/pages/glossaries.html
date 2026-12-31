@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>词表设置</title>
+<link rel="stylesheet" href="/static/css/app.css"></head><body style="padding:16px">
+<div class="page-head"><h2>词表设置</h2>
+  <button class="btn primary" id="addBtn">＋ 新建热词表</button></div>
+<div class="muted" style="margin-bottom:12px;font-size:12px">共享词库（不限制 / 指定用户可用）由管理员维护，普通用户只读；「仅本用户」类型可自行编辑。热词同时注入 ASR 上下文与文本替换。</div>
+<div id="list" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))"></div>
+
+<div class="modal-mask" id="m" hidden><div class="modal wide"><header><h3>热词表</h3>
+  <button class="btn sm ghost" onclick="modal('m',false)">×</button></header><div class="body">
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:12px">
+    <label class="fld">词库名称<input id="gName"></label>
+    <label class="fld">用户限制<select id="gScope"><option value="self">仅本用户</option>
+      <option value="all">不限制（所有用户可用）</option><option value="specified">指定用户可用</option></select></label>
+    <label class="fld">启用<select id="gEnabled"><option value="1">启用</option><option value="0">停用</option></select></label>
+  </div>
+  <label class="fld" id="scopeBox" hidden>指定可用用户（Ctrl 多选）<select id="gUsers" multiple size="4"></select></label>
+  <label class="fld" style="margin-top:12px">热词对照（每行一条格式为：「识别错误词=正确词」，只填词则仅作识别提示）
+    <textarea id="terms_text" style="min-height:84px" placeholder="例：
+错别字=正确词
+专有名词（仅作识别提示）"></textarea>
+  </label>
+  </div><footer><button class="btn" onclick="modal('m',false)">取消</button>
+    <button class="btn primary" id="save">保存词库</button></footer></div></div>
+<script src="/static/js/common.js"></script>
+<script>
+let list=[], users=[], gi=null;
+bindMask('m');
+const scopeText={all:'不限制（管理员维护，用户只读）',self:'仅本用户（可自行编辑）',specified:'指定用户可用（管理员维护，只读）'};
+async function load(){
+  list=(await api('/api/glossaries')).glossaries;
+  {% if user.role=='admin' %}users=(await api('/api/admin/users')).users;{% endif %}
+  gUsers.innerHTML=users.map(u=>`<option value="${u.id}">${esc(u.display_name||u.username)} (${esc(u.username)})</option>`).join('');
+  document.getElementById('list').innerHTML=list.map(g=>`<div class="card">
+    <div class="row"><b>${esc(g.name)}</b><span class="badge ${g.enabled?'ok':'muted'}">${g.enabled?'启用':'停用'}</span>
+      <div class="spacer"></div>${g.editable?`<button class="btn sm" onclick="edit(${g.id})">编辑</button>
+      <button class="btn sm danger" onclick="del(${g.id})">删除</button>`:'<span class="chip">只读</span>'}</div>
+    <div class="muted" style="font-size:11px;margin:6px 0">${esc(scopeText[g.scope_type]||g.scope_type)} · ${g.terms.length} 条热词</div>
+    <div style="font-size:12px;max-height:110px;overflow:auto">${g.terms.slice(0,8).map(t=>
+      t.target_word ? `${esc(t.source_word)} → <b>${esc(t.target_word)}</b>`
+        : `${esc(t.source_word)} <span class="muted">（仅识别提示）</span>`).join('<br>') || '<span class="muted">暂无热词</span>'}</div>
+  </div>`).join('') || '<div class="muted">暂无词库</div>';
+}
+function edit(id){ gi=id; const g=list.find(x=>x.id===id);
+  gName.value=g.name; gScope.value=g.scope_type; gEnabled.value=g.enabled;
+  scopeBox.hidden=gScope.value!=='specified';
+  Array.from(gUsers.options).forEach(o=>o.selected=(g.scope_user_ids||[]).includes(Number(o.value)));
+  terms_text.value=g.terms_text||'';
+  modal('m',true);
+}
+function del(id){ if(!confirm('确定删除该词库？')) return;
+  api('/api/glossaries',{method:'POST',json:{delete_id:id}}).then(load); }
+addBtn.onclick=()=>{ gi=null; gName.value=''; gScope.value='self'; gEnabled.value='1';
+  scopeBox.hidden=true; terms_text.value=''; modal('m',true); };
+gScope.onchange=()=>scopeBox.hidden=gScope.value!=='specified';
+save.onclick=async()=>{
+  if(!gName.value.trim()){ toast('请填写词库名称',true); return; }
+  try{ await api('/api/glossaries',{method:'POST',json:{id:gi,name:gName.value.trim(),enabled:Number(gEnabled.value),
+    scope_type:gScope.value,scope_user_ids:Array.from(gUsers.selectedOptions).map(o=>Number(o.value)),
+    terms_text:terms_text.value}});
+    toast('词库已保存'); modal('m',false); load();
+  }catch(e){ toast(e.message,true); }
+};
+load();
+</script></body></html>

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>听记（LocalScribe）用户使用帮助</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--line:#e5e9f2;--text:#1e2436;--muted:#6b748c;--primary:#4f46e5;--soft:#eef0ff;--ok:#16a34a;--warn:#d97706;--danger:#e11d48}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.8 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 20px 60px}
+.hero{background:linear-gradient(135deg,#4f46e5,#6d28d9);color:#fff;border-radius:16px;padding:30px 34px;box-shadow:0 8px 28px rgba(79,70,229,.18)}
+.hero h1{margin:0 0 8px;font-size:26px;letter-spacing:.5px}
+.hero p{margin:0;opacity:.9;font-size:14px}
+.hero .chips{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.hero .chips span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 11px;border-radius:99px;font-size:12px}
+nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:18px 0;display:flex;gap:6px 14px;flex-wrap:wrap;box-shadow:0 2px 10px rgba(30,40,90,.04)}
+nav a{color:var(--primary);text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap}
+nav a:hover{text-decoration:underline}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:16px;box-shadow:0 2px 12px rgba(30,40,90,.03)}
+h2{margin:0 0 14px;font-size:19px;padding-left:12px;border-left:4px solid var(--primary)}
+h3{margin:18px 0 8px;font-size:15px;color:var(--primary)}
+p{margin:8px 0}
+ol,ul{margin:8px 0;padding-left:22px}
+li{margin:5px 0}
+code{background:#f1f4fb;color:#c026d3;padding:1px 6px;border-radius:5px;font:12.5px/1.6 Consolas,"Courier New",monospace}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f8f9ff;color:var(--muted);font-weight:700;white-space:nowrap}
+.tip{background:#f0fdf4;border-left:4px solid var(--ok);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.note{background:#fffbeb;border-left:4px solid var(--warn);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.tip b,.note b{display:block;margin-bottom:2px}
+.step{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+.step .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.step .c{flex:1}
+.step .c b{display:block;margin-bottom:2px}
+.kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;background:#fff;font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
+@media print{nav{display:none}body{background:#fff}section{box-shadow:none;break-inside:avoid}.hero{background:#4f46e5;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero">
+  <h1>听记（LocalScribe）· 用户使用帮助</h1>
+  <p>音视频一键转录与智能整理｜本地模型运行，数据不出内网</p>
+  <div class="chips"><span>单机 / 内网可用</span><span>多人协作</span><span>时间轴联动</span><span>再次整理</span><span>截图与下载</span></div>
+</div>
+
+<nav>
+  <a href="#login">1 登录与界面</a>
+  <a href="#task">2 创建任务</a>
+  <a href="#tasklist">3 任务列表</a>
+  <a href="#content">4 内容管理</a>
+  <a href="#rerefine">5 再次整理</a>
+  <a href="#glossary">6 词表设置</a>
+  <a href="#dashboard">7 数据仪表</a>
+  <a href="#faq">8 常见问题</a>
+  <a href="/static/help/sponsor.html" target="_blank" rel="noopener">💝 赞助与鸣谢</a>
+</nav>
+
+<section id="login">
+<h2>1. 登录与界面认识</h2>
+<ol>
+  <li>在浏览器打开 <code>http://服务器IP:18768</code>（本机可用 <code>http://127.0.0.1:18768</code>），无需域名、无需外网。</li>
+  <li>首页点「立即使用」进入登录页，输入管理员分配的用户名和密码。</li>
+  <li>登录后进入工作台：页首显示在线用户数及「音频提取 / 语音转录 / 内容整理」三个排队指标，无排队时显示「空闲」。</li>
+</ol>
+<table>
+<tr><th>左侧菜单</th><th>用途</th></tr>
+<tr><td>📊 数据仪表</td><td>查看用户、提取、转录、整理与服务器状态统计（全系统只读）；排队/日志列表仅显示本人任务，不可释放显存</td></tr>
+<tr><td>🎬 转录整理</td><td>创建任务、筛选任务、查看/编辑/取消/删除任务</td></tr>
+<tr><td>📖 词表设置</td><td>维护热词表，提升专有名词识别准确率</td></tr>
+<tr><td>🔑 密码修改</td><td>修改本人登录密码（至少 6 位）</td></tr>
+<tr><td>🚪 退出</td><td>退出登录返回首页</td></tr>
+</table>
+<div class="tip"><b>小技巧</b>点左侧菜单顶部的 <span class="kbd">☰</span> 可收起菜单为窄栏，收起后点 <span class="kbd">»</span> 展开；右侧支持多个标签页切换，状态自动记忆。</div>
+</section>
+
+<section id="task">
+<h2>2. 创建转录整理任务</h2>
+<div class="step"><div class="n">1</div><div class="c"><b>进入「转录整理」</b>点击右上角「＋ 创建我的新任务」。</div></div>
+<div class="step"><div class="n">2</div><div class="c"><b>选场景与处理方案</b>场景分「会议整理」「内容整理」；方案由管理员配置，下拉列出已启用方案，你无权使用的会置灰并标注创建者或限制范围，如需使用请联系管理员调整。任务名称按日期自动生成，可自行修改。</div></div>
+<div class="step"><div class="n">3</div><div class="c"><b>上传音视频</b>拖拽文件到上传框，或点击选择文件；支持 mp4 / mov / mkv / avi / flv / webm / ts / mp3 / wav / m4a / aac / flac / ogg / opus / wma，可多选。上传后可点「移除」。</div></div>
+<div class="step"><div class="n">4</div><div class="c"><b>多文件处理方式</b>选中 2 个及以上文件时会出现选择：
+<ul>
+<li><b>合并为一个任务</b>：分别转录，内容管理中「原始资源」下保留多条二级菜单，整理时不割裂内容；</li>
+<li><b>拆成多个任务</b>：一条音视频一个任务，分别排队。</li>
+</ul></div></div>
+<div class="step"><div class="n">5</div><div class="c"><b>可选设置</b>选择热词表（可选）、填写备注；展开「个性化参数覆盖」可临时覆盖声道提取（只取第 0 / 第 1 声道、左右混合）与转录语言（自动/中文/英文/粤语）。</div></div>
+<div class="step"><div class="n">6</div><div class="c"><b>提交任务</b>点「提交任务」，系统按「音频提取 → 语音转录 → 内容整理」三阶段依次排队处理，页首排队数与任务状态实时更新。</div></div>
+<div class="note"><b>录播 / 反相音轨提示</b>如果录屏视频识别不出文字，多半是双声道反相抵消，请在方案或个性化参数中选「只取第 0 声道（channelmap=0-0）」。</div>
+</section>
+
+<section id="tasklist">
+<h2>3. 任务列表与操作</h2>
+<p>支持按关键词（任务名、备注、转录与整理正文）、状态、场景、提交日期区间筛选，列表每 6 秒自动刷新。</p>
+<table>
+<tr><th>状态</th><th>含义</th><th>可用操作</th></tr>
+<tr><td>排队中</td><td>等待进入处理队列</td><td>查看、编辑（可改名称/方案/热词/备注）、取消、删除</td></tr>
+<tr><td>提取中 / 转录中 / 整理中</td><td>正在处理对应阶段</td><td>查看、取消、删除（删除会先取消）</td></tr>
+<tr><td>已完成</td><td>结果已入库</td><td>查看、删除</td></tr>
+<tr><td>已取消 / 失败</td><td>任务终止</td><td>查看、删除</td></tr>
+</table>
+<p>点「查看」自动打开「内容管理」并定位到该任务；未完成时也能查看已生成的部分结果。</p>
+</section>
+
+<section id="content">
+<h2>4. 内容管理（核心页面）</h2>
+<p>页面分三栏：<b>左侧资源目录</b>、<b>中间文字内容</b>、<b>右侧音视频播放器与再次整理</b>。</p>
+
+<h3>4.1 资源目录</h3>
+<table>
+<tr><th>分类</th><th>说明与操作</th></tr>
+<tr><td><b>原始资源</b></td><td>ASR 转录原文，只读、不可改名。可「复制」全文、「下载」为 txt；点击文字行可跳转音视频对应时间点，开启「跟随播放」后视频播放会同步高亮当前文字行。</td></tr>
+<tr><td><b>整理资源</b></td><td>系统首次整理或再次整理生成的版本，命名格式 <code>内容整理+入库时间</code>（如 <code>内容整理20261230185720</code>）。支持在线编辑并「保存」、改名、删除、复制、下载 txt；点「🤖 AI提问」可就当前版本内容连续多轮提问。点「HTML渲染」可按 HTML 阅读（内容含 HTML 标签时解析并自动过滤脚本等危险内容，无标签时按 Markdown 渲染），点「MD渲染」可按 Markdown 阅读；再点高亮的「返回编辑」回到编辑态。</td></tr>
+<tr><td><b>其他资源 · 截图</b></td><td>在右侧播放器点「📷 截图」生成，按视频时点命名 <code>截图HH-MM-SS</code>（如 <code>截图01-02-03</code> 表示 1 小时 2 分 3 秒），重名自动追加时间戳。支持改名、删除、复制图片、下载 PNG。</td></tr>
+</table>
+
+<h3>4.2 搜索关键词</h3>
+<p>顶部搜索框对<b>原始转录</b>和<b>整理内容</b>（含 HTML/MD 渲染态）均有效，自动高亮匹配并显示「x/y 处匹配」，可用 <span class="kbd">↑</span> <span class="kbd">↓</span> 逐个跳转；清空关键词即退出高亮。</p>
+
+<h3>4.3 复制与下载口径</h3>
+<ul>
+<li><b>复制</b>：文字资源复制当前内容；整理资源 HTML/MD 渲染<b>前</b>复制原文（含 Markdown / HTML 标记），渲染<b>后</b>复制<b>富文本</b>——同时写入 <code>text/html</code> 与 <code>text/plain</code> 两种剪贴板格式，粘贴到 Word / WPS 可保留字体、加粗、斜体、标题、列表、表格等渲染格式（搜索高亮不会带入）；截图复制图片到剪贴板（若浏览器拒绝剪贴板权限，请改用下载）。</li>
+<li><b>下载</b>：文字资源下载原始 <code>.txt</code> 文档（以资源标题命名），截图下载 <code>.png</code> 图片；渲染态下下载仍为原始文本。</li>
+</ul>
+
+<h3>4.4 音视频播放</h3>
+<p>支持播放/暂停、拖动定位、0.5× / 1.0× / 1.5× / 2.0× 倍速与「📷 截图」，播放器下方实时显示当前时间轴位置。</p>
+
+<h3>4.5 AI 提问（聊天框）</h3>
+<ol>
+<li>选中一条<b>整理资源</b>，点工具栏「🤖 AI提问」打开聊天框，当前版本全文自动作为回答依据。</li>
+<li>输入问题后按 <span class="kbd">Enter</span> 发送（<span class="kbd">Shift+Enter</span> 换行），也可点「总结要点」「关键结论」「风险与疑问」「生成纪要」快捷提问。</li>
+<li>支持<b>连续多轮追问</b>：最近 10 条对话会随提问一起提交，回答仅依据资料内容，资料未提及的会明确说明；每条回答可单独「复制回答」。</li>
+<li>右上角可切换「本地模型 / API 模型」（API 仅在管理员开放 API 访问时可见），共用整理任务的模型通道；「清空对话」重置会话，按 <span class="kbd">Esc</span> 或点「关闭」退出。</li>
+</ol>
+</section>
+
+<section id="rerefine">
+<h2>5. 再次整理</h2>
+<p>内容管理右下角「再次整理」可基于当前文字版本重新生成一份整理结果，原版本不会被覆盖。</p>
+<ol>
+  <li>先选中一条<b>文字资源</b>（整理资源或原始转录，截图不可再整理）。</li>
+  <li>在「选择提示词」下拉中选择预置提示词，选中后提示词全文会自动填入下方 <code>提示词内容</code> 文本框，可直接修改；选回「自定义提示词」则清空。文本框较小，可点标签行右侧「⛶ 全屏编辑」展开大编辑框（实时同步，按 <span class="kbd">Esc</span> 或点「完成编辑」收起）。</li>
+  <li>文本框中 <code>{text}</code> 代表转录全文；若不含 <code>{text}</code>，系统会自动在末尾补上。</li>
+  <li>「后端」可选本地模型或 API（仅当管理员开放 API 权限时可见可选）。</li>
+  <li>点「提交再整理」，页面与页首「内容整理」指标同步显示进行中；完成后自动加入「整理资源」列表并选中新版本，命名为 <code>内容整理+入库时间</code>。</li>
+</ol>
+</section>
+
+<section id="glossary">
+<h2>6. 词表设置（热词表）</h2>
+<p>热词会同时注入 ASR 识别上下文与文本替换，用于纠正专有名词、人名、地名与术语。</p>
+<ul>
+<li><b>仅本用户</b>类型的词库可自行新建、编辑、删除；<b>不限制</b>或<b>指定用户可用</b>的共享词库由管理员维护，普通用户只读。</li>
+<li>「热词对照」每行一条，格式：<code>识别错误词=正确词</code>（兼容全角 <code>＝</code>）；<b>只填词</b>则仅作识别提示、不做替换。</li>
+<li>空行与以 <code>#</code> 开头的注释行忽略；<code>=</code> 两侧为空时会提示具体行号，需修正后保存。</li>
+</ul>
+<pre style="background:#f8f9ff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;font:12.5px/1.8 Consolas,monospace">垫江公安=垫江公安
+三脚猫=三脚猫
+Qwen3.5          # 只填词，仅作识别提示</pre>
+</section>
+
+<section id="dashboard">
+<h2>7. 数据仪表（普通用户只读）</h2>
+<p>共 5 组统计卡片：用户情况、音频提取、语音转录、内容整理、服务器状态（显存 / 内存 / CPU / GPU），下方两个标签页为「排队列表（含正在处理）」与「日志列表」。</p>
+<div class="tip"><b>权限说明</b>普通用户可查看全部 5 组统计卡片（只读），下方排队与日志列表仅显示本人相关任务，且不能点击「释放模型显存」（仅管理员可操作）。点「刷新」可立即更新数据。</div>
+</section>
+
+<section id="faq">
+<h2>8. 常见问题</h2>
+<table>
+<tr><th>现象</th><th>处理办法</th></tr>
+<tr><td>视频有声音但转录结果为空 / 乱码</td><td>多为录播双声道反相，提交任务时选「只取第 0 声道」，或在方案管理由管理员设置。</td></tr>
+<tr><td>整理时显存不足</td><td>管理员在「系统设置」保持「互斥运行」；方案高级参数填 <code>-ctk q8_0 -ctv q8_0</code>。</td></tr>
+<tr><td>「再整理」找不到 API 后端</td><td>API 开放范围由管理员控制，未开放时只能使用本地模型。</td></tr>
+<tr><td>整理内容是 Markdown / HTML 符号，不方便阅读</td><td>点整理资源工具栏「MD渲染」或「HTML渲染」切换阅读视图，搜索、复制（富文本，粘贴到 Word 保留格式）、下载仍可用。</td></tr>
+<tr><td>搜索高亮对不上 / 位置偏移</td><td>点击「刷新」重新载入当前版本；若正在编辑未保存，先保存再搜索。</td></tr>
+<tr><td>截图不显示</td><td>确认截图未被删除；需要时删除记录后重新播放视频截图。</td></tr>
+<tr><td>任务删除后想恢复</td><td>任务及其源文件、结果会一并删除，不可恢复，请谨慎操作。</td></tr>
+</table>
+</section>
+
+<footer>听记（LocalScribe）- 音视频转录整理系统 · 用户使用帮助 · 单机内网部署</footer>
+</div>
+</body>
+</html>

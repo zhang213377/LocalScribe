@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360">
+  <rect width="360" height="360" rx="18" fill="#f0faf4"/>
+  <rect x="14" y="14" width="332" height="332" rx="14" fill="#ffffff" stroke="#cfe8d8" stroke-width="2"/>
+  <rect x="14" y="14" width="332" height="64" rx="14" fill="#07c160"/>
+  <rect x="14" y="62" width="332" height="16" fill="#07c160"/>
+  <text x="180" y="56" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="22" font-weight="700" fill="#ffffff">微信收款码</text>
+  <rect x="88" y="102" width="184" height="184" rx="10" fill="#f7fbf8" stroke="#b8dfc7" stroke-width="2" stroke-dasharray="8 6"/>
+  <g fill="none" stroke="#07c160" stroke-width="6" stroke-linecap="square">
+    <path d="M112 138 V112 H138"/>
+    <path d="M222 112 H248 V138"/>
+    <path d="M112 250 V276 H138"/>
+    <path d="M222 276 H248 V250"/>
+  </g>
+  <g fill="#7bcb9c">
+    <rect x="150" y="140" width="16" height="16" rx="2"/><rect x="178" y="140" width="16" height="16" rx="2"/><rect x="206" y="140" width="16" height="16" rx="2"/>
+    <rect x="150" y="168" width="16" height="16" rx="2"/><rect x="192" y="168" width="16" height="16" rx="2"/><rect x="220" y="168" width="16" height="16" rx="2"/>
+    <rect x="164" y="196" width="16" height="16" rx="2"/><rect x="192" y="196" width="16" height="16" rx="2"/>
+    <rect x="150" y="224" width="16" height="16" rx="2"/><rect x="178" y="224" width="16" height="16" rx="2"/><rect x="220" y="224" width="16" height="16" rx="2"/>
+    <rect x="206" y="224" width="16" height="16" rx="2"/>
+  </g>
+  <text x="180" y="312" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="14" font-weight="600" fill="#4b5563">收款码占位图</text>
+  <text x="180" y="332" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11" fill="#6b748c">请放置 wechat_pay.png 替换</text>
+</svg>

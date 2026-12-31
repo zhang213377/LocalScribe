@@ -1,0 +1,46 @@
+# 运行时数据、日志与备份（含用户隐私，禁止提交）
+data/
+logs/
+backups/
+*.db
+*.db-shm
+*.db-wal
+
+# 大模型权重与推理引擎二进制（体积大，按各自官方许可单独获取）
+model/
+*.gguf
+*.onnx
+qwen_asr_gguf/inference/bin/
+llama_bin/
+ffmpeg/
+wheels/
+python3.11及依赖库安装/
+
+# 构建产物与可执行文件
+*.exe
+*.dll
+*.so
+*.pyd
+*.zip
+dist/
+build/
+*.spec
+_MEI*/
+
+# 个人收款码 / 微信联系码（仓库仅保留 SVG 占位图）
+static/img/wechat_pay.png
+static/img/alipay_pay.png
+static/img/wechat.png
+
+# Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# 编辑器与系统文件
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

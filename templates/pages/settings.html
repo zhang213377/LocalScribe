@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>系统设置</title>
+<link rel="stylesheet" href="/static/css/app.css">
+<style>
+.user-checks{display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px 10px;background:#f8f9ff;
+  border:1px solid var(--line);border-radius:8px;margin:2px 0 10px}
+.user-checks label{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text);font-weight:400;cursor:pointer}
+.api-test-row{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+#apiTestResult{font-size:12px;line-height:1.5;max-width:100%}
+#apiTestResult.ok{color:var(--ok)}
+#apiTestResult.err{color:var(--danger)}
+</style></head><body style="padding:16px">
+<div class="page-head"><h2>系统设置</h2><button class="btn primary" id="save">保存设置</button></div>
+<div class="grid" style="grid-template-columns:repeat(2,1fr);gap:14px">
+  <div class="card"><h3>网站信息</h3>
+    <label class="fld" style="margin-bottom:10px">网站名称<input id="app_name"></label>
+    <label class="fld" style="margin-bottom:10px">口号<input id="slogan"></label>
+    <label class="fld" style="margin-bottom:10px">页脚<input id="footer"></label>
+    <label class="fld">域名（仅展示用，访问使用 http://服务器IP:端口）<input id="site_title" placeholder="可选"></label>
+  </div>
+  <div class="card"><h3>模型与运行策略</h3>
+    <label class="fld" style="margin-bottom:10px">本地文本模型路径<input id="local_gguf" placeholder="model\Qwen3.5-4B-Q4_K_M.gguf"></label>
+    <label class="fld" style="margin-bottom:10px">转录与整理大模型运行方式<select id="model_coexist_mode">
+      <option value="exclusive">互斥运行（8G 显存推荐）</option>
+      <option value="coexist">允许同时运行（显存宽松电脑）</option></select></label>
+    <label class="fld" style="margin-bottom:10px">默认整理后端<select id="default_backend">
+      <option value="local">本地模型</option><option value="api">API</option></select></label>
+    <label class="fld">空闲自动卸载模型（分钟，0=不卸载）<input id="idle_unload_minutes" type="number"></label>
+  </div>
+  <div class="card"><h3>API 接口信息（OpenAI 兼容）</h3>
+    <label class="fld" style="margin-bottom:10px">API 开放范围<select id="api_access">
+      <option value="off">不开放（仅本地模型）</option>
+      <option value="all">全部用户开放</option>
+      <option value="users">仅指定用户开放</option></select></label>
+    <div id="apiUsersBox" hidden>
+      <div class="muted" style="font-size:12px;margin-bottom:4px">勾选允许使用 API 的用户：</div>
+      <div class="user-checks" id="apiUserList"></div>
+    </div>
+    <label class="fld" style="margin-bottom:10px">API 地址<input id="api_base_url" placeholder="http://.../v1"></label>
+    <label class="fld" style="margin-bottom:10px">API Key<span id="keyHint" class="muted"></span>
+      <input id="api_key" type="password" placeholder="留空表示不修改已保存的密钥"></label>
+    <label class="fld">API 模型名<input id="api_model"></label>
+    <div class="api-test-row">
+      <button class="btn" id="testApiBtn">调试接口</button>
+      <span id="apiTestResult" class="muted">测试当前填写的地址、密钥与模型名是否可用</span>
+    </div>
+  </div>
+  <div class="card"><h3>服务与运维</h3>
+    <label class="fld" style="margin-bottom:10px">服务端口（重启生效）<input id="server_port" type="number"></label>
+    <label class="fld" style="margin-bottom:10px">上传大小上限（MB）<input id="max_upload_mb" type="number"></label>
+    <label class="fld" style="margin-bottom:10px">日志保留天数<input id="log_keep_days" type="number"></label>
+    <label class="fld" style="margin-bottom:10px">开源项目链接<input id="repo_url" placeholder="https://github.com/..."></label>
+    <div class="muted" style="font-size:12px;margin-top:12px">局域网访问方式：<code>http://服务器IP:端口</code>，无需域名。开源链接填写后显示在首页与工作台页首「使用帮助」之后；留空则不显示。</div>
+  </div>
+  <div class="card" style="grid-column:1/-1"><h3>数据一键备份</h3>
+    <div class="row" style="gap:10px;margin-bottom:10px;flex-wrap:wrap">
+      <button class="btn primary" id="backupBtn">一键备份</button>
+      <span class="muted" id="backupMsg" style="font-size:12px">备份包含数据库与全部用户音视频、转录稿、整理稿、截图；自动保留最近 10 份。建议无任务运行时执行。</span>
+    </div>
+    <table><thead><tr><th>备份文件</th><th>大小</th><th>生成时间</th><th>操作</th></tr></thead>
+      <tbody id="backupTb"></tbody></table>
+    <div class="muted" style="font-size:12px;margin-top:8px">恢复方式：停止服务 → 解压备份包中的 <code>localscribe.db</code> 与 <code>users/</code> 覆盖到项目 <code>data/</code> 目录 → 重新启动服务。</div>
+  </div>
+</div>
+<script src="/static/js/common.js"></script>
+<script>
+const KEYS=['app_name','slogan','footer','site_title','local_gguf','model_coexist_mode',
+  'default_backend','idle_unload_minutes','api_base_url','api_model','server_port','max_upload_mb',
+  'log_keep_days','api_access','repo_url'];
+const el=id=>document.getElementById(id);
+function toggleUsersBox(){ el('apiUsersBox').hidden = el('api_access').value!=='users'; }
+function collectAllowedUsers(){
+  const box=el('apiUsersBox'); if(box.hidden) return '';
+  return Array.from(box.querySelectorAll('input:checked')).map(x=>x.value).join(',');
+}
+(async()=>{
+  const s=(await api('/api/settings')).settings;
+  KEYS.forEach(k=>{ if(el(k)) el(k).value=s[k]||''; });
+  if(s.api_key_set) el('keyHint').textContent='（已配置，留空不覆盖）';
+  el('api_access').onchange=toggleUsersBox;
+  toggleUsersBox();
+  const allowed=new Set(String(s.api_allowed_users||'').split(',').filter(Boolean));
+  try{
+    const us=(await api('/api/admin/users')).users||[];
+    el('apiUserList').innerHTML=us.map(u=>
+      `<label><input type="checkbox" value="${u.id}" ${allowed.has(String(u.id))?'checked':''}> ${esc(u.display_name||u.username)}（${esc(u.username)}）</label>`
+    ).join('') || '<span class="muted">暂无用户</span>';
+  }catch(e){ el('apiUserList').innerHTML='<span class="muted">用户列表加载失败</span>'; }
+  loadBackups();
+})();
+async function loadBackups(){
+  try{
+    const d=await api('/api/admin/backups');
+    el('backupTb').innerHTML=(d.items||[]).map(b=>`<tr>
+      <td><code>${esc(b.name)}</code></td><td>${esc(b.size_text)}</td><td>${esc(b.created_at)}</td>
+      <td class="row" style="gap:6px;flex-wrap:nowrap">
+        <a class="btn sm" href="/api/admin/backups/${encodeURIComponent(b.name)}/download">下载</a>
+        <button class="btn sm danger" onclick="delBackup('${esc(b.name)}')">删除</button></td></tr>`).join('')
+      || '<tr><td colspan="4" class="muted">暂无备份，点击「一键备份」立即生成</td></tr>';
+  }catch(e){ el('backupTb').innerHTML=`<tr><td colspan="4" class="muted">加载失败：${esc(e.message)}</td></tr>`; }
+}
+async function delBackup(name){
+  if(!confirm('确定删除该备份文件？')) return;
+  try{ await api('/api/admin/backups',{method:'DELETE',json:{name}}); toast('备份已删除'); loadBackups(); }
+  catch(e){ toast(e.message,true); }
+}
+el('backupBtn').onclick=async()=>{
+  const btn=el('backupBtn'), msg=el('backupMsg');
+  btn.disabled=true; btn.textContent='正在备份...';
+  msg.textContent='正在打包数据库与用户文件，请稍候...';
+  try{
+    const d=await api('/api/admin/backups',{method:'POST',json:{}});
+    msg.textContent=`备份完成：${d.item.name}（${d.item.size_text}）`;
+    toast(d.message||'备份完成'); loadBackups();
+  }catch(e){ msg.textContent='备份失败：'+e.message; toast(e.message,true); }
+  finally{ btn.disabled=false; btn.textContent='一键备份'; }
+};
+el('save').onclick=async()=>{
+  const d={}; KEYS.forEach(k=>{if(el(k)) d[k]=el(k).value;});
+  d.api_allowed_users=collectAllowedUsers();
+  if(el('api_key').value.trim()) d.api_key=el('api_key').value.trim();
+  try{ await api('/api/settings',{method:'POST',json:d});
+    el('api_key').value=''; toast('设置已保存，部分项需重启生效'); }
+  catch(e){ toast(e.message,true); }
+};
+el('testApiBtn').onclick=async()=>{
+  const out=el('apiTestResult'); out.className='muted'; out.textContent='正在调试接口...';
+  try{
+    const d=await api('/api/admin/api_test',{method:'POST',json:{
+      api_base_url:el('api_base_url').value.trim(),
+      api_key:el('api_key').value.trim(),
+      api_model:el('api_model').value.trim()}});
+    out.className='ok';
+    out.textContent=`调试成功（${d.elapsed_ms}ms）· 模型 ${d.model} · 返回：${d.reply||'（空）'}`;
+  }catch(e){ out.className='err'; out.textContent=e.message; }
+};
+</script></body></html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>方案管理</title>
+<link rel="stylesheet" href="/static/css/app.css"></head><body style="padding:16px">
+<div class="page-head"><h2>方案管理</h2>
+  <div class="row"><button class="btn primary" id="addBtn">＋ 新增方案</button>
+  <span class="muted" style="font-size:12px">「仅本用户」方案仅创建者本人可用；管理员创建时需改为「不限制」或「指定用户」普通用户才能使用</span></div></div>
+<div class="card"><table><thead><tr>
+  <th>排序</th><th>方案名称</th><th>场景</th><th>提取参数</th><th>转录参数</th><th>整理参数</th>
+  <th>启用</th><th>用户限制</th><th>创建者</th><th>操作</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="modal-mask" id="m" hidden><div class="modal wide"><header><h3>方案配置</h3>
+  <button class="btn sm ghost" onclick="modal('m',false)">×</button></header><div class="body">
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px">
+    <label class="fld">排序<input id="sort_no" type="number" value="10"></label>
+    <label class="fld">方案名称<input id="scheme_name" placeholder="如：转录会议音视频并整理"></label>
+    <label class="fld">场景<select id="scene"><option>会议整理</option><option>内容整理</option></select></label>
+  </div>
+  <h3>音频提取参数</h3>
+  <label class="fld" style="margin-bottom:14px">声道选择<select id="ch"></select></label>
+  <h3>语音转录参数（Qwen3-ASR-1.7B）</h3>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px">
+    <label class="fld">编码精度<select id="precision"></select></label>
+    <label class="fld">语言<select id="language"></select></label>
+    <label class="fld">分片时长(秒)<input id="chunk_size" type="number" value="40"></label>
+    <label class="fld">记忆片数<input id="memory_num" type="number" value="1"></label>
+    <label class="fld">采样温度<input id="asr_temp" type="number" step="0.1" value="0.4"></label>
+    <label class="fld">上下文窗口<input id="asr_ctx" type="number" value="2048"></label>
+    <label class="fld">上下文提示词<input id="context" placeholder="可选场景提示"></label>
+    <label class="fld">加速方式<select id="accel"><option value="both">DirectML + Vulkan</option>
+      <option value="dml">仅 DirectML</option><option value="vk">仅 Vulkan</option></select></label>
+  </div>
+  <div class="row" style="margin-bottom:14px">
+    <label><input type="checkbox" id="timestamp" checked> 开启时间戳对齐（SRT / 时间轴联动）</label>
+  </div>
+  <h3>内容整理参数</h3>
+  <div class="row" style="margin-bottom:10px">
+    <label><input type="checkbox" id="refine_on"> 转录后自动整理内容</label>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px">
+    <label class="fld">整理后端<select id="backend"><option value="local">本地模型</option><option value="api">API</option></select></label>
+    <label class="fld">整理提示词<select id="prompt_id"></select></label>
+    <label class="fld">本地上下文<input id="n_ctx" type="number" value="32768"></label>
+    <label class="fld">生成上限(0自动)<input id="max_tokens" type="number" value="0"></label>
+    <label class="fld">长文本分段字数<input id="chunk_chars" type="number" value="30000"></label>
+    <label class="fld">温度<input id="ref_temp" type="number" step="0.1" value="0.3"></label>
+    <label class="fld">API 地址<input id="api_base_url" placeholder="可选，覆盖系统设置"></label>
+    <label class="fld">API 模型名<input id="api_model" placeholder="可选，覆盖系统设置"></label>
+  </div>
+  <label class="fld" style="margin-bottom:12px">其他高级参数<input id="extra_args" placeholder="如 -ctk q8_0 -ctv q8_0"></label>
+  <div class="grid" style="grid-template-columns:1fr 2fr;margin-bottom:8px">
+    <label class="fld">是否启用<select id="enabled"><option value="0">不启用（默认）</option><option value="1">启用</option></select></label>
+    <label class="fld">用户限制<select id="limit_type">
+      <option value="self">不设置限制（仅本用户）</option><option value="all">不限制（所有用户可用）</option>
+      <option value="specified">指定用户可用</option></select></label>
+  </div>
+  <label class="fld" id="allowBox" hidden>指定可用用户（按住 Ctrl 多选）<select id="allowed" multiple size="4"></select></label>
+  </div><footer><button class="btn" onclick="modal('m',false)">取消</button>
+    <button class="btn primary" id="saveBtn">保存方案</button></footer></div></div>
+<script src="/static/js/common.js"></script>
+<script>
+let schemes=[], dicts=[], prompts=[], users=[], eid=null;
+function jload(s,def={}){ try{ const v=JSON.parse(s||''); return v==null?def:v; }catch(e){ return def; } }
+bindMask('m');
+const nameOf=n=>n;
+async function load(){
+  schemes=(await api('/api/schemes')).schemes;
+  dicts=(await api('/api/dict')).items;
+  prompts=(await api('/api/prompts')).prompts.filter(p=>p.kind==='refine');
+  users=(await api('/api/admin/users')).users;
+  const opt=(g,sel)=>dicts.filter(d=>d.group_key===g&&d.enabled).map(d=>
+    `<option value="${esc(d.value)}" ${String(sel)===String(d.value)?'selected':''}>${esc(d.label)}</option>`).join('');
+  ch.innerHTML=opt('audio_extract','0-0'); precision.innerHTML=opt('asr_precision','int4'); language.innerHTML=opt('asr_language','auto');
+  prompt_id.innerHTML='<option value="">自定义系统提示词</option>'+prompts.map(p=>`<option value="${p.id}">${esc(p.name)}：${esc(p.description||'')}</option>`).join('');
+  allowed.innerHTML=users.map(u=>`<option value="${u.id}">${esc(u.display_name||u.username)} (${esc(u.username)})</option>`).join('');
+  render();
+}
+function render(){
+  const gname=(j,k)=>{ const v=dbv(j,k); return v||'--'; };
+  const dbv=(j,k)=>{ const d=dicts.find(x=>x.value===k); return d?d.label:k; };
+  document.getElementById('tb').innerHTML=schemes.map(s=>{
+    const e=jload(s.extract_cfg_json), a=jload(s.asr_cfg_json), r=jload(s.refine_cfg_json);
+    const creator=esc(s.creator_name||'系统')+(s.creator_role==='admin'?'（管理员）':'');
+    let lim={all:'不限制（所有用户）',specified:'指定用户'}[s.limit_type]||'';
+    if(!lim) lim=s.limit_type==='self'
+      ? (s.creator_role==='admin'?'仅管理员本人':'仅创建者本人')
+      : esc(s.limit_type||'--');
+    return `<tr><td>${s.sort_no}</td><td><b>${esc(s.name)}</b></td><td>${esc(s.scene)}</td>
+      <td>${esc(gname(e,e.channel_map||'0-0'))}</td>
+      <td>${esc(a.language||'auto')} / ${esc(a.precision||'int4')} / ${a.timestamp?'带时间轴':'无时间轴'}</td>
+      <td>${r.enabled? (r.backend==='api'?'API':'本地模型') : '只转录'}</td>
+      <td><span class="badge ${s.enabled?'ok':'muted'}">${s.enabled?'启用':'停用'}</span></td>
+      <td>${lim}</td><td>${creator}</td>
+      <td class="row" style="gap:4px;flex-wrap:nowrap">
+        <button class="btn sm" onclick="edit(${s.id})">编辑</button>
+        <button class="btn sm danger" onclick="del(${s.id})">删除</button></td></tr>`;
+  }).join('') || '<tr><td colspan="10" class="muted">暂无方案，请先新增</td></tr>';
+}
+function edit(id){
+  eid=id; const s=schemes.find(x=>x.id===id);
+  const e=jload(s.extract_cfg_json), a=jload(s.asr_cfg_json), r=jload(s.refine_cfg_json);
+  sort_no.value=s.sort_no; scheme_name.value=s.name; scene.value=s.scene;
+  ch.value=e.channel_map||'0-0'; precision.value=a.precision||'int4'; language.value=a.language||'auto';
+  chunk_size.value=a.chunk_size||40; memory_num.value=a.memory_num||1; asr_temp.value=a.temperature??0.4;
+  asr_ctx.value=a.n_ctx||2048; context.value=a.context||'';
+  accel.value=a.use_dml===false?'vk':(a.use_vulkan===false?'dml':'both');
+  timestamp.checked=a.timestamp!==false;
+  refine_on.checked=!!r.enabled; backend.value=r.backend||'local'; prompt_id.value=r.prompt_id||'';
+  n_ctx.value=r.n_ctx||32768; max_tokens.value=r.max_tokens||0; chunk_chars.value=r.chunk_chars||30000;
+  ref_temp.value=r.temperature??0.3; api_base_url.value=r.api_base_url||''; api_model.value=r.api_model||'';
+  extra_args.value=r.extra_args||''; enabled.value=s.enabled; limit_type.value=s.limit_type||'self';
+  const ids=jload(s.allowed_user_ids,[]), idArr=Array.isArray(ids)?ids:[];
+  Array.from(allowed.options).forEach(o=>o.selected=idArr.includes(Number(o.value)));
+  allowBox.hidden=limit_type.value!=='specified';
+  modal('m',true);
+}
+function del(id){ if(!confirm('确定删除该方案？')) return;
+  api('/api/schemes',{method:'POST',json:{delete_id:id}}).then(load); }
+addBtn.onclick=()=>{ eid=null; sort_no.value=10; scheme_name.value=''; scene.value='会议整理';
+  ch.value='0-0'; precision.value='int4'; language.value='auto'; chunk_size.value=40; memory_num.value=1;
+  asr_temp.value=0.4; asr_ctx.value=2048; context.value=''; accel.value='both'; timestamp.checked=true;
+  refine_on.checked=true; backend.value='local'; prompt_id.value=''; n_ctx.value=32768; max_tokens.value=0;
+  chunk_chars.value=30000; ref_temp.value=0.3; api_base_url.value=''; api_model.value=''; extra_args.value='';
+  enabled.value='0'; limit_type.value='self'; allowBox.hidden=true; modal('m',true); };
+limit_type.onchange=()=>allowBox.hidden=limit_type.value!=='specified';
+saveBtn.onclick=async()=>{
+  if(!scheme_name.value.trim()){ toast('请填写方案名称',true); return; }
+  const extract_cfg={channel_map:ch.value};
+  const asr_cfg={precision:precision.value,language:language.value,chunk_size:Number(chunk_size.value),
+    memory_num:Number(memory_num.value),temperature:Number(asr_temp.value),n_ctx:Number(asr_ctx.value),
+    context:context.value,use_dml:accel.value!=='vk',use_vulkan:accel.value!=='dml',timestamp:timestamp.checked};
+  const refine_cfg={enabled:refine_on.checked,backend:backend.value,prompt_id:prompt_id.value?Number(prompt_id.value):null,
+    n_ctx:Number(n_ctx.value),max_tokens:Number(max_tokens.value),chunk_chars:Number(chunk_chars.value),
+    temperature:Number(ref_temp.value),api_base_url:api_base_url.value.trim(),api_model:api_model.value.trim(),
+    extra_args:extra_args.value.trim()};
+  const payload={id:eid,sort_no:Number(sort_no.value),name:scheme_name.value.trim(),scene:scene.value,
+    extract_cfg,asr_cfg,refine_cfg,enabled:Number(enabled.value),limit_type:limit_type.value,
+    allowed_user_ids:Array.from(allowed.selectedOptions).map(o=>Number(o.value))};
+  try{ await api('/api/schemes',{method:'POST',json:payload}); toast('方案已保存'); modal('m',false); load(); }
+  catch(e){ toast(e.message,true); }
+};
+load();
+</script></body></html>

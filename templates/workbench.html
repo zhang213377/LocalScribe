@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ site.get('app_name','听记-音视频转录整理系统') }}</title>
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/app.css">
+<style>
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+header{background:#fff;border-bottom:1px solid var(--line);padding:0 18px;display:flex;align-items:center;
+  gap:14px;height:62px;flex-shrink:0;box-shadow:0 2px 10px rgba(30,40,90,.04)}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#4f46e5,#f59e0b);
+  display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+aside .side-toggle{border:1px solid var(--line);background:#fff;border-radius:8px;width:32px;height:30px;flex:none;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:var(--muted);
+  transition:.15s;margin:2px 4px 8px}
+aside .side-toggle:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+.brand{font-size:16px;font-weight:800;line-height:1.2;white-space:nowrap}
+.brand small{display:block;font-size:10px;color:var(--muted);font-weight:400}
+.hdr-metrics{display:flex;gap:6px;align-items:center}
+.hm{padding:4px 10px;border-radius:8px;background:#f8f9ff;border:1px solid var(--line);font-size:11px;white-space:nowrap}
+.hm b{color:var(--primary);font-size:12px}
+.hm.idle b{color:var(--muted)}
+a.hm{color:var(--primary);text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+a.hm:hover{background:var(--primary-soft);border-color:var(--primary)}
+.user-chip{display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--primary-soft);color:var(--primary);
+  display:flex;align-items:center;justify-content:center;font-weight:800}
+main{display:flex;flex:1;min-height:0}
+aside{width:186px;background:#fff;border-right:1px solid var(--line);padding:12px 10px;flex-shrink:0;
+  display:flex;flex-direction:column;gap:3px;transition:width .2s ease,padding .2s ease;overflow:hidden}
+aside .m{border:0;background:transparent;text-align:left;padding:9px 12px;border-radius:8px;cursor:pointer;
+  color:var(--text);font-weight:600;font-size:13px;display:flex;align-items:center;gap:9px;white-space:nowrap;flex:none}
+aside .m .ico{font-size:15px;flex:none}
+aside .m:hover{background:#f5f7ff;color:var(--primary)}
+aside .m.active{background:var(--primary-soft);color:var(--primary)}
+aside .sep{height:1px;background:var(--line);margin:8px 4px;flex:none}
+body.side-collapsed aside{width:54px;padding:12px 8px}
+body.side-collapsed aside .mt{display:none}
+body.side-collapsed aside .m{justify-content:center;padding:9px 0}
+body.side-collapsed aside .sep{margin:8px 0}
+body.side-collapsed aside .side-toggle{margin:2px auto 8px}
+body.side-collapsed aside .m[data-key],body.side-collapsed aside #exitBtn{cursor:pointer}
+.right{flex:1;display:flex;flex-direction:column;min-width:0}
+.tabs{display:flex;background:#f1f4fb;border-bottom:1px solid var(--line);padding:0 8px;gap:4px;flex-shrink:0;overflow-x:auto}
+.tab{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;font-size:12px;
+  background:transparent;border:0;border-bottom:2px solid transparent;color:var(--muted);white-space:nowrap}
+.tab.active{background:#fff;color:var(--primary);border-bottom-color:var(--primary);font-weight:700;border-radius:8px 8px 0 0}
+.tab .x{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
+.tab .x:hover{color:var(--danger)}
+.frames{flex:1;position:relative;background:var(--bg)}
+.frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+.frames iframe[hidden]{display:none}
+footer{height:32px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;
+  justify-content:center;color:var(--muted);font-size:11px;flex-shrink:0}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🎙</div>
+  <div class="brand">{{ site.get('app_name','听记-音视频转录整理系统') }}<small>{{ site.get('slogan','操作傻瓜式、模型本地化，操作简单、数据可控') }}</small></div>
+  <div class="spacer"></div>
+  <div class="hdr-metrics">
+    <a class="hm" href="/static/help/sponsor.html" target="_blank" rel="noopener" title="查看开源鸣谢与赞助支持">💝 赞助与鸣谢</a>
+    <a class="hm" href="/static/help/user_help.html" target="_blank" rel="noopener" title="打开用户使用帮助">📖 使用帮助</a>
+    {% if site.get('repo_url') %}<a class="hm" href="{{ site.get('repo_url') }}" target="_blank" rel="noopener" title="打开开源项目仓库">开源项目</a>{% endif %}
+    <div class="hm">在线用户 <b id="hOnline">--</b></div>
+    <div class="hm" id="mExtract">音频提取 <b id="hExtract">空闲</b></div>
+    <div class="hm" id="mAsr">语音转录 <b id="hAsr">空闲</b></div>
+    <div class="hm" id="mRefine">内容整理 <b id="hRefine">空闲</b></div>
+  </div>
+  <div class="user-chip"><div class="avatar">{{ user.display_name[:1] or user.username[:1]|upper }}</div>
+    <span>{{ user.display_name or user.username }}</span>
+    <span class="badge">{{ '管理员' if user.role=='admin' else '用户' }}</span>
+    <button class="btn sm ghost" id="logoutBtn">退出</button>
+  </div>
+</header>
+<main>
+  <aside id="menu">
+    <button class="side-toggle" id="sideToggle" title="收起左侧菜单">☰</button>
+    <button class="m" data-key="dashboard" title="数据仪表"><span class="ico">📊</span><span class="mt">数据仪表</span></button>
+    <button class="m" data-key="tasks" title="转录整理"><span class="ico">🎬</span><span class="mt">转录整理</span></button>
+    {% if user.role=='admin' %}<button class="m" data-key="schemes" title="方案管理"><span class="ico">🧩</span><span class="mt">方案管理</span></button>
+    <button class="m" data-key="params" title="参数配置"><span class="ico">⚙️</span><span class="mt">参数配置</span></button>{% endif %}
+    <button class="m" data-key="glossaries" title="词表设置"><span class="ico">📖</span><span class="mt">词表设置</span></button>
+    {% if user.role=='admin' %}<button class="m" data-key="settings" title="系统设置"><span class="ico">🔧</span><span class="mt">系统设置</span></button>
+    <button class="m" data-key="users" title="用户管理"><span class="ico">👥</span><span class="mt">用户管理</span></button>
+    <button class="m" data-key="files" title="文件管理"><span class="ico">🗂️</span><span class="mt">文件管理</span></button>{% endif %}
+    <div class="sep"></div>
+    <button class="m" data-key="password" title="密码修改"><span class="ico">🔑</span><span class="mt">密码修改</span></button>
+    <button class="m" id="exitBtn" title="退出"><span class="ico">🚪</span><span class="mt">退出</span></button>
+  </aside>
+  <div class="right">
+    <div class="tabs" id="tabs"></div>
+    <div class="frames" id="frames"></div>
+  </div>
+</main>
+<footer>{{ site.get('footer','垫江公安三脚猫数创工作室 · 听记 LocalScribe') }}</footer>
+<script src="/static/js/common.js"></script>
+<script>
+const TITLES = {{ pages|tojson }};
+const isAdmin = {{ 'true' if user.role=='admin' else 'false' }};
+let opened = [];
+function openTab(key, title){
+  if(!TITLES[key]) return;
+  let t = opened.find(x=>x.key===key);
+  if(!t){ t={key, title:title||TITLES[key][0]}; opened.push(t);
+    const fr=document.createElement('iframe'); fr.src='/page/'+key; fr.dataset.key=key;
+    document.getElementById('frames').appendChild(fr);
+    renderTabs();
+  }
+  activate(key);
+}
+function activate(key){
+  opened.forEach(t=>{
+    const el=document.querySelector('.tab[data-key="'+t.key+'"]');
+    if(el) el.classList.toggle('active', t.key===key);
+    const fr=document.querySelector('iframe[data-key="'+t.key+'"]');
+    if(fr) fr.hidden = t.key!==key;
+  });
+  document.querySelectorAll('#menu .m[data-key]').forEach(b=>b.classList.toggle('active', b.dataset.key===key));
+}
+function closeTab(key){
+  opened = opened.filter(t=>t.key!==key);
+  const fr=document.querySelector('iframe[data-key="'+key+'"]'); if(fr) fr.remove();
+  const el=document.querySelector('.tab[data-key="'+key+'"]'); if(el) el.remove();
+  if(opened.length) activate(opened[opened.length-1].key);
+}
+function renderTabs(){
+  const box=document.getElementById('tabs'); box.innerHTML='';
+  opened.forEach(t=>{
+    const d=document.createElement('div'); d.className='tab'+(t.key===opened[opened.length-1].key?' active':'');
+    d.dataset.key=t.key; d.innerHTML='<span>'+esc(t.title)+'</span><button class="x" title="关闭">×</button>';
+    d.onclick=e=>{ if(e.target.classList.contains('x')) closeTab(t.key); else activate(t.key); };
+    box.appendChild(d);
+  });
+}
+document.querySelectorAll('#menu .m[data-key]').forEach(b=>b.onclick=()=>openTab(b.dataset.key));
+async function pollHeader(){
+  try{ const d=await api('/api/header');
+    document.getElementById('hOnline').textContent=d.online;
+    for(const k of ['extract','asr','refine']){
+      const n=d.queues[k]||0, el=document.getElementById('h'+k[0].toUpperCase()+k.slice(1));
+      el.textContent = n? (n+' 个') : '空闲';
+      document.getElementById('m'+k[0].toUpperCase()+k.slice(1)).classList.toggle('idle', !n);
+    }
+  }catch(e){}
+}
+async function doLogout(){ await api('/logout',{method:'POST'}); location.href='/'; }
+document.getElementById('logoutBtn').onclick=doLogout;
+document.getElementById('exitBtn').onclick=doLogout;
+const SIDE_KEY='ls_side_collapsed';
+function setSide(collapsed){
+  document.body.classList.toggle('side-collapsed', collapsed);
+  const t=document.getElementById('sideToggle');
+  t.textContent=collapsed?'»':'☰';
+  t.title=collapsed?'展开左侧菜单':'收起左侧菜单';
+  try{ localStorage.setItem(SIDE_KEY, collapsed?'1':'0'); }catch(e){}
+}
+let sideSaved=false;
+try{ sideSaved=localStorage.getItem(SIDE_KEY)==='1'; }catch(e){}
+setSide(sideSaved);
+document.getElementById('sideToggle').onclick=()=>setSide(!document.body.classList.contains('side-collapsed'));
+openTab(isAdmin?'dashboard':'tasks');
+pollHeader(); setInterval(pollHeader, 3000);
+</script>
+</body>
+</html>

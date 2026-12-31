@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>转录整理</title>
+<link rel="stylesheet" href="/static/css/app.css"></head><body style="padding:16px">
+<div class="page-head"><h2>转录整理</h2>
+  <button class="btn primary" id="newBtn">＋ 创建我的新任务</button></div>
+<div class="card" style="margin-bottom:12px">
+  <div class="row" style="gap:8px">
+    <input id="kw" placeholder="搜索任务名 / 备注 / 转录与整理内容" style="padding:7px 10px;border:1px solid var(--line);border-radius:8px;min-width:260px">
+    <select id="fStatus" style="padding:7px;border:1px solid var(--line);border-radius:8px">
+      <option value="">全部状态</option><option value="queued">排队中</option><option value="extracting">提取中</option>
+      <option value="transcribing">转录中</option><option value="refining">整理中</option>
+      <option value="done">已完成</option><option value="cancelled">已取消</option><option value="failed">失败</option>
+    </select>
+    <select id="fScene" style="padding:7px;border:1px solid var(--line);border-radius:8px">
+      <option value="">全部场景</option><option>会议整理</option><option>内容整理</option>
+    </select>
+    <input id="fFrom" type="date" style="padding:6px;border:1px solid var(--line);border-radius:8px">
+    <input id="fTo" type="date" style="padding:6px;border:1px solid var(--line);border-radius:8px">
+    <button class="btn sm" id="searchBtn">筛选</button>
+    <div class="spacer"></div><span class="muted" id="cnt"></span>
+  </div>
+</div>
+<div class="card"><table><thead><tr>
+  <th>任务名称</th><th>场景</th><th>方案</th><th>文件数</th><th>状态 / 进度</th><th>提交时间</th><th>操作</th>
+</tr></thead><tbody id="tbody"></tbody></table>
+<div class="row" style="justify-content:flex-end;margin-top:10px;gap:8px">
+  <button class="btn sm" id="prevPage">上一页</button>
+  <span class="muted" id="pageInfo"></span>
+  <button class="btn sm" id="nextPage">下一页</button>
+</div></div>
+
+<!-- 新建任务 -->
+<div class="modal-mask" id="newModal" hidden><div class="modal wide">
+  <header><h3>创建我的新任务</h3><button class="btn sm ghost" onclick="modal('newModal',false)">×</button></header>
+  <div class="body">
+    <div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:12px">
+      <label class="fld">选择场景<select id="scene">
+        <option>会议整理</option><option>内容整理</option></select></label>
+      <label class="fld">选择处理方案<select id="scheme"></select></label>
+    </div>
+    <div id="schemeHint" class="muted" style="font-size:12px;margin:-6px 0 12px" hidden></div>
+    <label class="fld" style="margin-bottom:12px">任务名称（可修改）
+      <input id="taskName" placeholder="如：2026年12月30日的会议整理"></label>
+    <div class="drop" id="drop">拖拽音视频到这里，或 <b>点击选择文件</b>（可多选，支持 mp4/mp3/wav/mkv 等）<br>
+      <span class="muted" id="dropTip" style="font-size:12px"></span></div>
+    <input id="files" type="file" multiple hidden accept=".mp4,.mov,.mkv,.avi,.flv,.webm,.m4v,.ts,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.wma">
+    <div id="fileList" style="margin:10px 0"></div>
+    <div class="card" id="mergeBox" hidden style="background:#fffbeb;border-color:#fde68a;margin-bottom:12px">
+      <b>检测到多个音视频文件，请选择处理方式：</b>
+      <div class="row" style="margin-top:8px">
+        <label><input type="radio" name="merge" value="1" checked> 合并为一个任务（分别转录，内容管理页原始资源下保留多条二级菜单，整理时不割裂内容）</label>
+      </div>
+      <div class="row" style="margin-top:4px">
+        <label><input type="radio" name="merge" value="0"> 拆成多个任务（一条音视频一个任务，分别排队转录整理）</label>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:12px">
+      <label class="fld">热词表（可选）<select id="glossary"></select></label>
+      <label class="fld">备注<input id="remark" placeholder="可选备注"></label>
+    </div>
+    <details><summary style="cursor:pointer;color:var(--primary);font-size:13px">个性化参数覆盖（可选）</summary>
+      <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:10px">
+        <label class="fld">声道提取<select id="ovCh"><option value="">跟随方案</option>
+          <option value="0-0">只取第 0 声道</option><option value="1-0">只取第 1 声道</option><option value="mix">左右混合</option></select></label>
+        <label class="fld">转录语言<select id="ovLang"><option value="">跟随方案</option>
+          <option value="auto">自动</option><option value="zh">中文</option><option value="en">英文</option><option value="yue">粤语</option></select></label>
+      </div>
+    </details>
+  </div>
+  <footer><button class="btn" onclick="modal('newModal',false)">取消</button>
+    <button class="btn primary" id="submitBtn">提交任务</button></footer>
+</div></div>
+
+<!-- 编辑任务 -->
+<div class="modal-mask" id="editModal" hidden><div class="modal">
+  <header><h3>编辑排队中的任务</h3><button class="btn sm ghost" onclick="modal('editModal',false)">×</button></header>
+  <div class="body">
+    <label class="fld" style="margin-bottom:10px">任务名称<input id="eName"></label>
+    <label class="fld" style="margin-bottom:10px">处理方案<select id="eScheme"></select></label>
+    <label class="fld" style="margin-bottom:10px">热词表<select id="eGlossary"></select></label>
+    <label class="fld">备注<input id="eRemark"></label>
+  </div>
+  <footer><button class="btn" onclick="modal('editModal',false)">取消</button>
+    <button class="btn primary" id="eSave">保存</button></footer>
+</div></div>
+<script src="/static/js/common.js"></script>
+<script>
+let schemes=[], glossaries=[], uploads=[], editId=null;
+const PAGE_SIZE=20; let page=1, totalTasks=0;
+bindMask('newModal'); bindMask('editModal');
+function autoName(scene){ const d=new Date();
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日的${scene}`; }
+function schemeOptions(keepId){
+  return schemes.map(x=>{
+    if(x.available) return `<option value="${x.id}">${esc(x.name)}</option>`;
+    const locked=(Number(keepId)===Number(x.id));
+    const mark=x.unavailable_reason||'无使用权限';
+    return `<option value="${x.id}" ${locked?'':'disabled'}>${esc(x.name)}（${locked?'当前方案，':''}不可用：${esc(mark)}）</option>`;
+  }).join('');
+}
+async function loadOptions(){
+  schemes=(await api('/api/schemes')).schemes.filter(s=>s.enabled);
+  glossaries=(await api('/api/glossaries')).glossaries.filter(g=>g.enabled);
+  const go=s=>'<option value="">不使用</option>'+glossaries.filter(g=>g.allowed).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+  document.getElementById('scheme').innerHTML=schemeOptions();
+  document.getElementById('eScheme').innerHTML=schemeOptions();
+  const locked=schemes.filter(x=>!x.available);
+  const hint=document.getElementById('schemeHint');
+  hint.hidden=!locked.length;
+  if(locked.length) hint.textContent=`${locked.length} 个方案当前不可用（置灰项已标注创建者或限制范围），如需使用请联系管理员调整方案的用户限制。`;
+  document.getElementById('glossary').innerHTML=go(); document.getElementById('eGlossary').innerHTML=go();
+}
+async function loadTasks(){
+  const p=new URLSearchParams({keyword:kw.value.trim(),status:fStatus.value,scene:fScene.value,
+    date_from:fFrom.value,date_to:fTo.value,limit:PAGE_SIZE,offset:(page-1)*PAGE_SIZE});
+  const d=await api('/api/tasks?'+p);
+  totalTasks=d.total!==undefined?d.total:d.tasks.length;
+  const pages=Math.max(1,Math.ceil(totalTasks/PAGE_SIZE));
+  if(page>pages) page=pages;
+  document.getElementById('cnt').textContent=`共 ${totalTasks} 条`;
+  document.getElementById('pageInfo').textContent=`第 ${page} / ${pages} 页`;
+  document.getElementById('prevPage').disabled=page<=1;
+  document.getElementById('nextPage').disabled=page>=pages;
+  document.getElementById('tbody').innerHTML=d.tasks.map(t=>`<tr>
+    <td><b>${esc(t.name)}</b>${t.merged?' <span class="chip">合并</span>':''}<div class="muted" style="font-size:11px">${esc(t.remark||'')}</div></td>
+    <td>${esc(t.scene)}</td><td>${esc(t.scheme_name)}</td><td>${t.source_count}</td>
+    <td>${statusBadge(t.status)}${t.stage_detail?`<div class="muted" style="font-size:11px">${esc(t.stage_detail.message||'')}</div>`:''}</td>
+    <td>${fmtTime(t.submit_at)}</td>
+    <td class="row" style="gap:4px;flex-wrap:nowrap">
+      <button class="btn sm" onclick="viewTask(${t.id})">查看</button>
+      ${t.can_edit?`<button class="btn sm" onclick="openEdit(${t.id})">编辑</button>`:''}
+      ${t.can_cancel?`<button class="btn sm danger" onclick="cancelTask(${t.id})">取消</button>`:''}
+      <button class="btn sm danger" onclick="delTask(${t.id})">删除</button>
+    </td></tr>`).join('') || '<tr><td colspan="7" class="muted">暂无任务</td></tr>';
+}
+async function viewTask(id){
+  const d=await api('/api/tasks/'+id);
+  if(!['done'].includes(d.task.status)) toast('任务尚未完成，可在内容管理页查看已完成部分');
+  parent.openTab('content','内容管理');
+  setTimeout(()=>{ const f=document.querySelector('iframe[data-key="content"]');
+    if(f) f.contentWindow.postMessage({type:'open_task',task_id:id},'*'); },300);
+}
+async function openEdit(id){
+  const d=(await api('/api/tasks/'+id)).task; editId=id;
+  eScheme.innerHTML=schemeOptions(d.scheme_id);
+  eName.value=d.name; eScheme.value=d.scheme_id; eGlossary.value=d.glossary_id||''; eRemark.value=d.remark||'';
+  modal('editModal',true);
+}
+async function cancelTask(id){ if(!confirm('确定取消该任务？')) return;
+  await api('/api/tasks/'+id+'/cancel',{method:'POST'}); toast('已取消'); loadTasks(); }
+async function delTask(id){ if(!confirm('确定删除该任务及其所有文件？正在进行的任务会先取消。')) return;
+  await api('/api/tasks/'+id,{method:'DELETE'}); toast('已删除'); loadTasks(); }
+
+document.getElementById('newBtn').onclick=()=>{ uploads=[]; fileList.innerHTML='';
+  dropTip.textContent=''; mergeBox.hidden=true; taskName.value=autoName(scene.value); modal('newModal',true); };
+scene.onchange=()=>{ if(!taskName.dataset.custom) taskName.value=autoName(scene.value); };
+taskName.oninput=()=>taskName.dataset.custom='1';
+document.getElementById('drop').onclick=()=>files.click();
+drop.ondragover=e=>{e.preventDefault();drop.style.borderColor='var(--primary)';};
+drop.ondragleave=()=>drop.style.borderColor='';
+drop.ondrop=e=>{e.preventDefault();drop.style.borderColor=''; addFiles(e.dataTransfer.files);};
+files.onchange=()=>addFiles(files.files);
+async function addFiles(flist){
+  for(const f of flist){
+    const fd=new FormData(); fd.append('file',f);
+    const d=await api('/api/upload',{method:'POST',body:fd});
+    uploads.push(d);
+  }
+  files.value=''; renderUploads();
+}
+function renderUploads(){
+  fileList.innerHTML=uploads.map((u,i)=>`<div class="row" style="padding:4px 8px;border-bottom:1px solid var(--line);font-size:12px">
+    <span>📄 ${esc(u.original_name)} <span class="muted">${(u.size/1048576).toFixed(1)} MB</span></span>
+    <div class="spacer"></div><button class="btn sm ghost" onclick="uploads.splice(${i},1);renderUploads()">移除</button></div>`).join('');
+  const n=uploads.length;
+  dropTip.textContent=n?`已选 ${n} 个文件`:'';
+  mergeBox.hidden=n<=1;
+}
+document.getElementById('submitBtn').onclick=async()=>{
+  if(!uploads.length){ toast('请先上传音视频文件',true); return; }
+  const sel=schemes.find(x=>Number(x.id)===Number(scheme.value));
+  if(!sel || !sel.available){ toast('所选方案当前不可用，请重新选择',true); return; }
+  const custom={};
+  if(ovCh.value) custom.extract={channel_map:ovCh.value};
+  if(ovLang.value) custom.asr={language:ovLang.value};
+  const merge=document.querySelector('input[name="merge"]:checked').value==='1';
+  const base={scene:scene.value,scheme_id:Number(scheme.value),name:taskName.value.trim()||autoName(scene.value),
+    glossary_id:glossary.value?Number(glossary.value):null,remark:remark.value.trim(),custom_cfg:custom};
+  try{
+    if(uploads.length>1 && !merge){
+      for(const u of uploads) await api('/api/tasks',{method:'POST',json:{...base,name:base.name+' - '+Path(u.original_name).stem,uploads:[u]}});
+    }else{
+      await api('/api/tasks',{method:'POST',json:{...base,merged:uploads.length>1,uploads}});
+    }
+    toast('任务已提交'); modal('newModal',false); loadTasks();
+  }catch(e){ toast(e.message,true); }
+};
+document.getElementById('eSave').onclick=async()=>{
+  try{ await api('/api/tasks/'+editId,{method:'PUT',json:{name:eName.value.trim(),scheme_id:Number(eScheme.value),
+    glossary_id:eGlossary.value?Number(eGlossary.value):null,remark:eRemark.value.trim()}});
+    toast('已保存'); modal('editModal',false); loadTasks();
+  }catch(e){ toast(e.message,true); }
+};
+searchBtn.onclick=()=>{page=1;loadTasks();}; kw.onkeydown=e=>{if(e.key==='Enter'){page=1;loadTasks();}};
+['fStatus','fScene','fFrom','fTo'].forEach(id=>el(id).onchange=()=>{page=1;loadTasks();});
+el('prevPage').onclick=()=>{if(page>1){page--;loadTasks();}};
+el('nextPage').onclick=()=>{if(page<Math.ceil(totalTasks/PAGE_SIZE)){page++;loadTasks();}};
+function el(id){ return document.getElementById(id); }
+function Path(name){ return {stem:String(name).replace(/\.[^.]+$/,'')}; }
+(async()=>{ await loadOptions(); await loadTasks(); })();
+setInterval(loadTasks, 6000);
+</script></body></html>

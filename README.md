@@ -1,0 +1,108 @@
+# 听记（LocalScribe）
+
+**8G 显存、断网可用、数据不出内网的一站式音视频转录整理系统。**
+
+把 **Qwen3-ASR-1.7B 语音识别**与 **Qwen3.5-4B 本地大模型**装进一台普通电脑：从一段录音到一份规范文稿，音频提取、词级时间戳对齐、内容整理、声文联动核查、多版本再整理、全文检索、AI 提问与成稿复用全部在本地闭环完成，音视频与文字不上传、不外泄。
+
+> 适用场景：会议纪要、培训资料、访谈实录、课程讲义、录播整理等。
+
+## 核心优势
+
+| # | 优势 | 说明 |
+|---|---|---|
+| 01 | **单机（内网）可用** | 普通 8G 显存电脑断网也能跑通全链路；显存宽松时可选双模型共存，空闲自动卸载显存 |
+| 02 | **操作简单便捷** | 选场景 → 选方案 → 拖入音视频 → 一键提交；参数与方案由管理员预置，无需懂模型参数；成稿渲染后复制进 Word/WPS 保留格式，还可直接向本地 AI 连续追问 |
+| 03 | **使用场景广泛** | 覆盖会议、课程、访谈、录播；词级时间戳对齐、点文字回听原声、按时点截图、多版本在线编辑与再整理、全文检索高亮 |
+| 04 | **数据安全可控** | 数据全程留在本机或单位内网，API 默认关闭；多用户账号隔离、任务数据独享，管理员可分类管理媒体与截图、一键热备份并查看操作审计 |
+
+## 主要功能
+
+- **转录与对齐**：FFmpeg 提取 16kHz 单声道音频，Qwen3-ASR-1.7B 识别并生成词级时间戳，支持 SRT 字幕；支持方言/椒盐普通话与个人/共享词表纠错。
+- **内容管理**：时间轴与文字行双向定位、倍速播放、按时点自动命名截图、多版本整理与再整理、关键词搜索高亮、提示词全屏编辑。
+- **成稿与问答**：HTML / Markdown 渲染预览，渲染后复制富文本到 Word/WPS 保留字体、加粗、标题、列表与表格；多轮连续「AI 提问」复用本地模型或 OpenAI 兼容 API。
+- **多用户与运维**：scrypt 加盐口令、登录限流、同源 CSRF 校验、文件白名单防路径穿越、owner 隔离、审计与登录日志、WAL 在线一键备份、实时 CPU/GPU/显存/队列仪表、管理员文件管理、托盘单实例启动器。
+
+## 环境要求
+
+- Windows 10/11 x64，Python 3.11 x64（本项目开发与验证版本为 3.11.9）
+- 显存 8G 及以上（互斥模式，本地 Qwen3.5-4B Q4_K_M + ASR）
+- 访问方式：`http://127.0.0.1:18768`，局域网 `http://<服务器IP>:18768`（无需域名、不需外网）
+
+## 快速开始
+
+本仓库仅包含源码与文档，**不含模型权重、离线 wheel 与第三方二进制**（体积约 5.3G，且模型按各自官方协议分发）。请按下列步骤准备运行环境：
+
+### 1. 安装 Python 依赖
+
+在线环境：
+```bat
+py -3.11 -m pip install -r requirements.txt
+```
+
+离线环境：从发行包 / Release 获取 `wheels` 文件夹后执行：
+```bat
+py -3.11 -m pip install --no-index --find-links=wheels -r requirements.txt
+```
+
+### 2. 准备模型与推理组件
+
+按以下路径放置（文件名须完全一致）：
+
+| 路径 | 说明 |
+|---|---|
+| `model/Qwen3.5-4B-Q4_K_M.gguf` | 本地整理与 AI 提问模型（Qwen License） |
+| `model/qwen3_asr_llm.q4_k.gguf`、`model/qwen3_asr_encoder_frontend.int4.onnx`、`model/qwen3_asr_encoder_backend.int4.onnx` | Qwen3-ASR-1.7B 识别模型 |
+| `model/qwen3_aligner_llm.q4_k.gguf`、`model/qwen3_aligner_encoder_frontend.int4.onnx`、`model/qwen3_aligner_encoder_backend.int4.onnx` | 词级对齐模型 |
+| `ffmpeg/bin/ffmpeg.exe`、`ffmpeg/bin/ffprobe.exe` | 音频提取（项目优先调用自身副本） |
+| `llama_bin/llama-server.exe` 及依赖 DLL | GGUF 推理服务（llama.cpp，Vulkan 加速） |
+
+模型权重请从 [Qwen 官方仓库](https://huggingface.co/Qwen) 或 ModelScope 获取，并遵守其许可条款；`qwen_asr_gguf/inference/bin/` 下的推理运行时 DLL 需从配套发行包获取。
+
+### 3. 启动与自检
+
+```bat
+py -3.11 app\check_env.py      :: 环境自检，应显示 PASS
+start.bat                      :: 启动服务（或 py -3.11 app\server.py）
+```
+
+首次访问 `http://127.0.0.1:18768`，默认管理员账号 `admin` / 密码 `admin123`，**登录后请立即修改密码**。局域网其它电脑访问 `http://服务器IP:18768`，如打不开请在 Windows 防火墙放行 TCP 18768 入站。
+
+冒烟测试（需服务已启动并自备一段音视频）：
+```bat
+py -3.11 app\smoke_test.py <音视频文件路径>
+```
+
+## 目录结构
+
+```text
+LocalScribe/
+├─ app/                    # Flask 后端、ASR/LLM 调度、认证、备份、文件管理、启动器
+├─ templates/              # 首页、工作台与各功能页模板
+├─ static/                 # 样式、脚本、帮助页、赞助鸣谢页、图标
+├─ qwen_asr_gguf/          # ASR 推理代码适配（不含 bin 二进制）
+├─ docs/                   # 内网部署说明、操作手册、建设方案、宣传词
+├─ requirements.txt        # Python 依赖
+├─ start.bat / stop.bat    # 启动 / 停止
+└─ data/  logs/  backups/  # 运行时生成，不纳入版本管理
+```
+
+## 安全与使用边界
+
+- 本项目面向**单机或可信内网**部署，采用局域网 HTTP 直连，未内置 HTTPS/域名。
+- 管理员默认口令 `admin123` 属公开信息，首次登录后务必修改。
+- 外部 API 调用默认关闭（`api_access=off`）；一旦启用云端模型，音视频或文字将按所配置接口传输，不再满足「数据不出内网」。
+- 不对识别准确率、长时音视频或高并发性能作量化承诺，建议按实际硬件先行试用。
+
+## 文档
+
+- [用户使用帮助](static/help/user_help.html)
+- [项目操作手册](docs/LocalScribe操作手册.html)
+- [内网部署说明](docs/LocalScribe内网部署说明.md)
+- [建设方案](docs/LocalScribe建设方案.md)
+- [研发历程、赞助与开源技术鸣谢](static/help/sponsor.html)
+
+## 许可
+
+本项目源码采用 [MIT License](LICENSE)。模型权重、推理引擎与第三方依赖按各自官方许可单独获取与使用，详见 [LICENSE](LICENSE) 末尾的第三方组件说明。
+
+如果这个项目帮到了您，欢迎在 [赞助与鸣谢页](static/help/sponsor.html) 了解支持方式。
